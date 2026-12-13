@@ -1,32 +1,11 @@
-# React + TypeScript + Vite
+# Melky.tech
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Portfólio estático em Astro, MDX e React. Requer Node 24 e npm.
 
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
-```
-
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+- Instale com `npm ci` e execute `npm run dev`.
+- Gere `dist/` com `npm run build`. O script consulta repositórios públicos do GitHub. Falhas de rede omitem os metadados.
+- Edite os pares de arquivos em `src/projects/pt` e `src/projects/en`. Mantenha o mesmo slug nas duas línguas. Os três primeiros por ordem recebem as ilustrações específicas de telemetria, terreno e nuvem.
+- Substitua os WebP em public por imagens aprovadas antes de publicar. As imagens iniciais são geradas. O gráfico é ilustrativo.
+- O formulário abre o cliente de e-mail até configurar as chaves públicas Web3Forms para recrutadores@melky.tech e recruiters@melky.tech, respectivamente. Use PUBLIC_FORM_PT e PUBLIC_FORM_EN em .env local ou secrets WEB3FORMS_PT e WEB3FORMS_EN no GitHub Actions. Verifique cada destinatário no serviço. As chaves de formulário são incorporadas ao HTML. Nunca use tokens privados nesses campos.
+- GitHub Pages com origem GitHub Actions. Push na main inicia publicação. Confirme o domínio melky.tech no Pages e o DNS antes da publicação.
+- O mapa carrega do OpenStreetMap somente após clique. Os badges usam imagens externas da Credly.

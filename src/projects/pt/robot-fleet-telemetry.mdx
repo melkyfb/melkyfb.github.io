@@ -1,0 +1,15 @@
+---
+name: Robot Fleet Telemetry
+slug: robot-fleet-telemetry
+tech: AWS IoT Core · Terraform · TypeScript
+summary: Como manter uma frota sincronizada quando a conexão cai?
+order: 0
+---
+
+## Solução
+
+Os robôs enviam telemetria por MQTT. Uma fila SQS separa a chegada das mensagens do processamento. Uma função Lambda valida os dados antes de gravá-los no DynamoDB.
+
+## Decisão técnica
+
+Para evitar registros duplicados, a gravação é idempotente. O Device Shadow guarda o estado desejado até a reconexão.

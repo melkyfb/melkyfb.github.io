@@ -1,0 +1,15 @@
+---
+name: Hermes
+slug: hermes-cloud-infra
+tech: AWS CDK · ECS Fargate
+summary: How do two services share a private network?
+order: 5
+---
+
+## Solution
+
+The repository defines an OpenAI-compatible proxy and a messaging gateway. Both run on ECS Fargate inside a private VPC.
+
+## Engineering decision
+
+CDK keeps network and service configuration in code so changes can be reviewed before deployment.

@@ -1,0 +1,15 @@
+---
+name: Hermes
+slug: hermes-cloud-infra
+tech: AWS CDK · ECS Fargate
+summary: Como organizar dois serviços em uma rede privada?
+order: 4
+---
+
+## Solução
+
+O repositório descreve um proxy compatível com a API da OpenAI e um gateway de mensagens. Ambos rodam no ECS Fargate em uma VPC privada.
+
+## Decisão técnica
+
+O CDK mantém a configuração da rede e dos serviços em código, permitindo revisar as alterações antes da implantação.
