@@ -22,6 +22,22 @@ export default function Stack({ pt }: { pt: boolean }) {
     ["DevOps", "Git · GitHub Actions · CDK", "hermes-cloud-infra"],
   ];
   const toggle = (i: number) => set(i === index ? -1 : i);
+  const fallback = (
+    <img
+      loading="lazy"
+      src="/stack.png"
+      alt=""
+      onClick={(e) => {
+        const bounds = e.currentTarget.getBoundingClientRect();
+        const y = (e.clientY - bounds.top) / bounds.height;
+        const x = Math.abs((e.clientX - bounds.left) / bounds.width - 0.5);
+        if (x > 0.37) return;
+        toggle(
+          [0.35, 0.53, 0.71].filter((limit) => y > limit - x * 0.34).length,
+        );
+      }}
+    />
+  );
   return (
     <div className="duo">
       <div>
@@ -44,25 +60,11 @@ export default function Stack({ pt }: { pt: boolean }) {
       </div>
       <div className="view" aria-hidden="true">
         {ready ? (
-          <Suspense fallback={null}>
+          <Suspense fallback={fallback}>
             <Glass index={index} toggle={toggle} />
           </Suspense>
         ) : (
-          layers.map(([name], i) => (
-            <button
-              tabIndex={-1}
-              className="plate"
-              key={name}
-              onClick={() => toggle(i)}
-              style={{
-                top: 12 + i * 17 + "%",
-                zIndex: 4 - i,
-                background: index === i ? "#317aff" : undefined,
-              }}
-            >
-              {name}
-            </button>
-          ))
+          fallback
         )}
       </div>
     </div>

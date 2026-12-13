@@ -267,18 +267,19 @@ details + .cta {
   position: relative;
   cursor: pointer;
 }
-.plate {
-  position: absolute;
-  width: 52%;
-  left: 24%;
-  height: 30%;
-  transform: rotate(-20deg) skew(35deg);
-  border-radius: 20px;
-  background: #b6ddff;
-  color: #061537;
-  box-shadow:
-    0 7px #518ae9,
-    0 16px 32px #186ada66;
+.view {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  align-self: center;
+  background:
+    radial-gradient(ellipse 44% 9% at 50% 89%, #236ccc77, transparent),
+    radial-gradient(ellipse 40% 10% at 50% 88%, #102b5355, transparent);
+}
+.view > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 .city,
 .box,

@@ -34,8 +34,8 @@ jobs:
       - name: Build
         run: npm run build
         env:
-          PUBLIC_FORM_PT: ${{ secrets.WEB3FORMS_PT }}
-          PUBLIC_FORM_EN: ${{ secrets.WEB3FORMS_EN }}
+          PUBLIC_FORM_PT: ${{ secrets.VITE_WEB3FORMS_KEY }}
+          PUBLIC_FORM_EN: ${{ secrets.WEB3FORMS_EN || secrets.VITE_WEB3FORMS_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
 
       - name: Upload Pages artifact
