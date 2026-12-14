@@ -512,3 +512,36 @@ article h2 {
     background: var(--link);
   }
 }
+.hero {
+  display:flex;
+  align-items:center;
+  padding:5vw 0 0 5.5%;
+  height:max(520px,48vw);
+}
+.hero .intro{
+  position:relative;inset:auto;
+  width:48%;
+  font-size:clamp(16px,1.33vw,26px);
+}
+.intro span{display:block;font-size:.92em;font-weight:450}
+.intro h1{font-size:5.45vw;margin:.37em 0;line-height:1.03;letter-spacing:-.055em;text-wrap:balance}
+.intro p{font-size:clamp(17px,1.56vw,32px);max-width:36ch;line-height:1.42;margin:0 0 1.4em}
+.credentials{display:flex;align-items:center;gap:4vw;padding:2.5vw 0}
+.credentials h2{font-size:clamp(22px,2vw,40px);margin:0}
+.credentials .badges{margin:0;flex:1;gap:2vw;text-align:left}
+.badges a{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:1vw;font-size:clamp(14px,1.15vw,22px);line-height:1.25}
+.badges img{grid-row:span 2;width:clamp(60px,5.4vw,110px);margin:0}
+.badges small{margin:0;font-weight:450}
+@media(max-width:1100px){
+  .credentials{display:block;padding:32px 0}
+  .credentials h2{margin-bottom:20px}
+}
+@media(max-width:760px){
+  .hero{display:block;padding:110px 5.5% 0;height:auto;max-height:none}
+  .hero .intro{width:100%;font-size:clamp(14px,3.9vw,18px)}
+  .intro h1{font-size:clamp(35px,10.8vw,64px)}
+  .hero img{position:relative;inset:auto;margin:10px auto -6%;width:min(94%,400px)}
+  .intro .cta{padding:.65em 1.1em}
+  .credentials .badges{align-items:stretch;gap:18px}
+  .badges a{font-size:16px;column-gap:16px}
+}

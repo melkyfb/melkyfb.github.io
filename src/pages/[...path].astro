@@ -44,6 +44,10 @@ const key = pt
   ? import.meta.env.PUBLIC_FORM_PT
   : import.meta.env.PUBLIC_FORM_EN;
 const role = t("Engenheiro Full Stack Sênior", "Senior Full Stack Engineer");
+const pitch = t(
+  "Integro sistemas, automatizo tarefas manuais e desenvolvo software sob medida para o seu negócio.",
+  "I connect systems, automate manual work and build custom software for your business.",
+);
 const cv = "/references/Curriculum%20Vitae.pdf";
 const github = "https://github.com/melkyfb";
 const jobs = [
@@ -109,7 +113,7 @@ const certs = [
     <title>{data?.name||'Melky Fernandes'} | {role} | Melky.tech</title>
     <meta
       name="description"
-      content={data?.summary || role + " · React, Java, AWS · Goiânia, Brasil"}
+      content={data?.summary || pitch}
     />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     {["pt", "en"].map((l) => (
@@ -173,21 +177,37 @@ const certs = [
         <>
           <div class="hero">
             <div class="intro">
-              <h1>
-                Melky
-                <br />
-                Fernandes
-              </h1>
-              <p>{role}</p>
-              <a class="cta" href={"#" + path}>
-                {t("Ver projetos", "View projects")}
+              <b>Melky Fernandes</b>
+              <span>{role}</span>
+              <h1>{t("O que trava sua operação?", "What’s slowing your team down?")}</h1>
+              <p>{pitch}</p>
+              <a class="cta" href={t("#contato", "#contact")}>
+                {t("Conte seu desafio", "Tell me about it")}
               </a>
-              <a href={cv}>{t("Currículo", "Résumé")}</a>
+              <a href={"#" + path}>{t("Ver projetos", "View projects")}</a>
             </div>
             <img src="/melky.webp" alt="Melky Fernandes" fetchpriority="high" />
           </div>
+          <section class="credentials">
+            <h2>{t("Certificações", "Certifications")}</h2>
+            <div class="badges">
+              {certs.map(([name, href, img, date]) => (
+                <a href={href}>
+                  <img
+                    loading="lazy"
+                    width="125"
+                    height="125"
+                    alt=""
+                    src={img}
+                  />
+                  {name}
+                  <small>{date}</small>
+                </a>
+              ))}
+            </div>
+          </section>
           <section id={path}>
-            <h2>{t("Projetos selecionados", "Selected projects")}</h2>
+            <h2>{t("Problemas que resolvi", "Problems I’ve solved")}</h2>
             <div class="projects">
               {list.map(({ frontmatter: f }, i) => (
                 <a class="project" href={base + path + "/" + f.slug + "/"}>
@@ -336,24 +356,10 @@ const certs = [
           </section>
           <section id={t("formacao", "education")}>
             <h2>
-              {t("Formação e certificações", "Education and credentials")}
+              {t("Formação acadêmica", "Education")}
             </h2>
-            <div class="badges">
-              {certs.map(([name, href, img, date]) => (
-                <a href={href}>
-                  <img
-                    loading="lazy"
-                    width="125"
-                    height="125"
-                    alt=""
-                    src={img}
-                  />
-                  {name}
-                  <small>{date}</small>
-                </a>
-              ))}
-            </div>
-            <h3>{t("Formação acadêmica", "Education")}</h3>
+
+
             <p>
               {t(
                 "Especialização em Ciência de Dados",
@@ -370,13 +376,13 @@ const certs = [
             </p>
           </section>
           <section id={t("contato", "contact")}>
-            <h2>{t("Vamos conversar?", "Let’s talk")}</h2>
+            <h2>{t("Qual é o seu desafio?", "What’s your challenge?")}</h2>
             <div class="duo">
               <div>
                 <p>
                   {t(
-                    "Sempre aberto a boas conversas, projetos interessantes e novas colaborações, no Brasil e no exterior.",
-                    "Always open to meaningful conversations, interesting projects, and new collaborations in Brazil and beyond.",
+                    "Conte como sua equipe trabalha hoje, onde perde tempo e o que gostaria de mudar. Trabalho remotamente com empresas do Brasil e do exterior.",
+                    "Tell me how your team works today, where you lose time and what you’d like to change. I work remotely with companies in Brazil and abroad.",
                   )}
                 </p>
                 <p>
