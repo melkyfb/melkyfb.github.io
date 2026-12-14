@@ -1,0 +1,15 @@
+---
+name: Job Hunter
+slug: job-hunter
+tech: Tauri · TypeScript · Python
+summary: How can one desktop app support manual and automated job searches?
+order: 6
+---
+
+## Solution
+
+Job Hunter brings together a professional profile, job listings and automated searches. Separate views let users explore openings and configure automation.
+
+## Engineering decision
+
+The build packages the Python backend with PyInstaller and bundles it with the Tauri app. The TypeScript interface and Python services can evolve independently.

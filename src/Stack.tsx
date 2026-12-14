@@ -17,7 +17,7 @@ export default function Stack({ pt }: { pt: boolean }) {
   }, []);
   const layers = [
     ["Frontend", "React · TypeScript · JavaScript", "melkyfb.github.io"],
-    ["Backend", "Java · REST · Python", "my-ai-scripts"],
+    ["Backend", "Java · REST · Python", "colabora"],
     ["Cloud", "AWS · Terraform · Docker", "robot-fleet-telemetry"],
     ["DevOps", "Git · GitHub Actions · CDK", "hermes-cloud-infra"],
   ];

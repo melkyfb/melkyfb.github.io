@@ -1,0 +1,15 @@
+---
+name: Awesome Download Manager
+slug: awesome-download-manager
+tech: Tauri · Rust · React · SQLite
+summary: How can a download manager limit bandwidth and retain transfer history?
+order: 8
+---
+
+## Solution
+
+The React interface brings HTTP, HTTPS and FTP transfers together. Rust handles downloads and SQLite keeps the history across sessions.
+
+## Engineering decision
+
+A token bucket replenishes transfer credits at a fixed rate. Downloads spend those credits, allowing short bursts while respecting the configured average rate.

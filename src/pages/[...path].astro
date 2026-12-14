@@ -9,7 +9,9 @@ export function getStaticPaths() {
   return ["pt", "en"].flatMap((lang) => {
     const list = Object.entries(all)
       .filter(([k]) => k.includes("/" + lang + "/"))
-      .map(([, v]) => v)
+      .map(([, v]) => v);
+    const featured = list
+      .filter((entry) => entry.frontmatter.featured !== false)
       .sort((a, b) => a.frontmatter.order - b.frontmatter.order);
     return [null, ...list].map((item) => ({
       params: {
@@ -20,7 +22,7 @@ export function getStaticPaths() {
               item.frontmatter.slug
             : ""),
       },
-      props: { lang, list, item },
+      props: { lang, list: featured, item },
     }));
   });
 }
@@ -220,25 +222,13 @@ const certs = [
                         </div>
                       ) : i === 1 ? (
                         <svg viewBox="0 0 400 230">
-                          {Array.from({ length: 28 }, (_, n) => (
-                            <polyline
-                              stroke="#71ffdb"
-                              stroke-width=".8"
-                              fill="#063839"
-                              points={
-                                Array.from(
-                                  { length: 51 },
-                                  (_, j) =>
-                                    j * 8 +
-                                    "," +
-                                    (82 +
-                                      n * 5 +
-                                      Math.sin(j * 0.16 + n * 0.11) * 45 +
-                                      Math.cos(j * 0.38 - n * 0.15) * 19),
-                                ).join(" ") + " 400,260 0,260"
-                              }
-                            />
-                          ))}
+                          <rect x="49" y="23" width="302" height="184" rx="10" fill="#f5fffe"/>
+                          <text x="76" y="65" fill="#063839" font-size="21" font-weight="700">Colabora</text>
+                          <rect x="76" y="86" width="113" height="17" fill="#83f7d7"/>
+                          <rect x="195" y="136" width="99" height="17" fill="#a6c5ff"/>
+                          {[240,190,225,156].map((w,j)=><path d={"M76 "+(95+j*25)+" h"+w} stroke="#35656b" stroke-width="5" stroke-linecap="round"/>)}
+                          <path d="M191 107V73H224V87H191" fill="#008866" stroke="#008866" stroke-width="2"/>
+                          <path d="M296 156V123H329V137H296" fill="#2453dc" stroke="#2453dc" stroke-width="2"/>
                         </svg>
                       ) : (
                         <div class="cloud">

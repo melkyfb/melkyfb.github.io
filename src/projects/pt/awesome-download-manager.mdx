@@ -1,0 +1,15 @@
+---
+name: Awesome Download Manager
+slug: awesome-download-manager
+tech: Tauri · Rust · React · SQLite
+summary: Como controlar o uso de banda sem perder o histórico de downloads?
+order: 8
+---
+
+## Solução
+
+O aplicativo reúne transferências por HTTP, HTTPS e FTP em uma interface React. O núcleo em Rust gerencia os downloads e o SQLite mantém o histórico entre sessões.
+
+## Decisão técnica
+
+O algoritmo Token Bucket repõe créditos de transferência em ritmo constante. Cada download consome esses créditos, permitindo pequenas rajadas sem ultrapassar a taxa média configurada.
