@@ -3,7 +3,8 @@ import { readService, services } from "./services";
 export function initServices(): void {
   const intro = document.querySelector<HTMLElement>(".intro");
   if (!intro) return;
-  const slug = readService(new URL(location.href)) ?? intro.dataset.serviceHint;
+  let urlService = readService(new URL(location.href));
+  const slug = urlService ?? intro.dataset.serviceHint;
   const initial = services.find(s => s.slug === slug) ?? services[Math.floor(Math.random() * services.length)];
   const copy = initial[document.documentElement.lang.startsWith("pt") ? "pt" : "en"];
   intro.dataset.serviceHint = initial.slug;
@@ -21,6 +22,13 @@ export function initServices(): void {
     answers.forEach(a => a.hidden = a.dataset.answer !== slug);
   }
   select(initial.slug);
+  window.addEventListener("popstate", () => {
+    const restored = readService(new URL(location.href));
+    if (restored === urlService) return;
+    urlService = restored;
+    select(restored ?? initial.slug);
+    network.dispatchEvent(new Event("servicerestore"));
+  });
   network.hidden = false;
   buttons.forEach(button => button.addEventListener("click", () => {
     const slug = button.dataset.service!;
@@ -28,5 +36,6 @@ export function initServices(): void {
     const url = new URL(location.href);
     url.searchParams.set("service", slug);
     history.replaceState(history.state, "", url);
+    urlService = slug;
   }));
 }

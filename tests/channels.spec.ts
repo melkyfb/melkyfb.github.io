@@ -112,3 +112,28 @@ test("preços e alvos", async ({ page }) => {
     }
   }
 });
+
+for (const query of ["?service=cloud", ""]) {
+  test("histórico da área e WhatsApp " + (query || "sem parâmetro"), async ({ page }) => {
+    await page.goto("/en/consulting/" + query);
+    const active = page.locator("[data-service][aria-pressed=true]");
+    const initial = await active.getAttribute("data-service");
+    const next = initial === "migration" ? "cloud" : "migration";
+    const contact = page.locator("section:has(form)");
+    const original = await message(contact);
+    await page.locator('a[href="#services"]:visible').first().click();
+    await page.click("[data-service=" + next + "]");
+    const selected = await message(contact);
+    expect(selected).not.toEqual(original);
+    await page.locator("[data-plan]").nth(1).click();
+    expect(await message(contact)).toContain("Assessment");
+    await page.goBack();
+    expect(await message(contact)).toContain("Assessment");
+    await page.goBack();
+    await expect(active).toHaveAttribute("data-service", initial!);
+    expect(await message(contact)).toEqual(original);
+    await page.goForward();
+    await expect(active).toHaveAttribute("data-service", next);
+    expect(await message(contact)).toEqual(selected);
+  });
+}

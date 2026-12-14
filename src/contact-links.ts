@@ -24,6 +24,11 @@ export function initContactLinks(): void {
   }
   update();
   reference?.addEventListener("projectclear", update);
+  document.querySelector(".network")?.addEventListener("servicerestore", () => {
+    topic = readService(new URL(location.href));
+    plan = undefined;
+    update();
+  });
   document.querySelectorAll<HTMLElement>("#services [data-service], #services a[data-topic], #prices a[data-plan]").forEach(el => {
     // Snapshot public identifiers from the rendered catalog before any interaction.
     const { plan: name, topic: answer, service } = el.dataset;
