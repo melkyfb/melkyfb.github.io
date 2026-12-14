@@ -61,3 +61,16 @@ test("Sorteio da home viaja com o idioma sem parâmetro", async ({ page }) => {
   await expect(page).toHaveURL("/en/#top");
   await expect(intro).toHaveAttribute("data-service-hint", slug!);
 });
+
+test("Sorteio na consultoria sobrevive ao bloqueio do armazenamento", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "sessionStorage", { get() { throw new Error("disabled"); } });
+  });
+  await page.goto("/pt/consultoria/#services");
+  const selected = page.locator("[data-service][aria-pressed=true]");
+  const slug = await selected.getAttribute("data-service");
+  expect(slugs).toContain(slug);
+  await page.click("a[hreflang=en]");
+  await expect(page).toHaveURL("/en/consulting/?service=" + slug + "#services");
+  await expect(selected).toHaveAttribute("data-service", slug!);
+});

@@ -1,4 +1,4 @@
-import { readService } from "./services";
+import { readService, services } from "./services";
 const sections = [
   ["top", "top"], ["certificacoes", "certifications"], ["projetos", "projects"], ["services", "services"], ["prices", "prices"],
   ["competencias", "skills"], ["experiencia", "experience"], ["sobre", "about"],
@@ -80,6 +80,7 @@ export function initLanguage(form: HTMLFormElement | null): void {
           try {
             sessionStorage.setItem(key, JSON.stringify({ target, time: Date.now(), fields, service }));
           } catch {
+            if (service && services.some(s => s.slug === service)) url.searchParams.set("service", service);
             if (Object.keys(fields).length && !confirm(pt ? "Não foi possível guardar sua mensagem. Descartar o rascunho e mudar de idioma?"
               : "Could not save your message. Discard the draft and change language?")) return;
           }
