@@ -1,0 +1,15 @@
+---
+name: Colabora
+slug: colabora
+tech: React · Tiptap · Yjs · FastAPI
+summary: Como manter a edição colaborativa fluida durante o processamento de documentos?
+order: 2
+---
+
+## Solução
+
+Na prova de conceito, o editor Tiptap usa Yjs para combinar alterações de vários participantes. O navegador sincroniza o documento por WebSocket com o Hocuspocus.
+
+## Decisão técnica
+
+O editor envia as operações de processamento à API em Python por HTTP. Assim, a sincronização entre participantes segue um caminho independente das tarefas de IA.
