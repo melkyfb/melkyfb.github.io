@@ -123,6 +123,7 @@ const certs = [
     ))}
   </head>
   <body id="top">
+    <a class="skip" href="#main">{t("Ir ao conteúdo", "Skip to content")}</a>
     <header>
       <nav>
         <a class="logo" href={base}>
@@ -139,7 +140,7 @@ const certs = [
           ))}
           <a href="https://ai.melky.tech/">IA Tools</a>
         </div>
-        <div>
+        <div class="languages">
           <a class:list={{ active: pt }} href={url("pt")}>
             PT
           </a>{" "}
@@ -148,9 +149,13 @@ const certs = [
             EN
           </a>
         </div>
+        <button id="menu" hidden aria-expanded="false" aria-controls="panel">Menu <span aria-hidden="true">☰</span></button>
+        <dialog id="panel" aria-label="Menu">
+          <button autofocus>{t("Fechar", "Close")} <span aria-hidden="true">×</span></button>
+        </dialog>
       </nav>
     </header>
-    <main>
+    <main id="main" tabindex="-1">
       {data ? (
         <article>
           <a href={base + "#" + path}>‹ {t("Projetos", "Projects")}</a>

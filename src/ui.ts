@@ -1,5 +1,7 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { initNavigation } from "./navigation";
+initNavigation();
 const pt = document.documentElement.lang.startsWith("pt");
 const header = document.querySelector("header")!;
 function pin() {
