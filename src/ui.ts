@@ -1,8 +1,10 @@
+import { initLanguage } from "./language";
 import { initContact } from "./contact";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { initNavigation } from "./navigation";
 initNavigation();
+initLanguage(document.querySelector('form'));
 const pt = document.documentElement.lang.startsWith("pt");
 const header = document.querySelector("header")!;
 function pin() {

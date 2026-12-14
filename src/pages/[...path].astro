@@ -141,11 +141,11 @@ const certs = [
           <a href="https://ai.melky.tech/">IA Tools</a>
         </div>
         <div class="languages">
-          <a class:list={{ active: pt }} href={url("pt")}>
+          <a class:list={{ active: pt }} hreflang="pt" href={url("pt")}>
             PT
           </a>{" "}
           /{" "}
-          <a class:list={{ active: !pt }} href={url("en")}>
+          <a class:list={{ active: !pt }} hreflang="en" href={url("en")}>
             EN
           </a>
         </div>
@@ -193,7 +193,7 @@ const certs = [
             </div>
             <img src="/melky.webp" alt="Melky Fernandes" fetchpriority="high" />
           </div>
-          <section class="credentials">
+          <section class="credentials" id={t("certificacoes", "certifications")}>
             <h2>{t("Certificações", "Certifications")}</h2>
             <div class="badges">
               {certs.map(([name, href, img, label]) => (
