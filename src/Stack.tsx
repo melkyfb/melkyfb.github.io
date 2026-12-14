@@ -3,17 +3,18 @@ const Glass = lazy(() => import("./Glass"));
 export default function Stack({ pt }: { pt: boolean }) {
   const [index, set] = useState(-1),
     [ready, enable] = useState(false);
+  const [reduced, setReduced] = useState(false);
   useEffect(() => {
-    if (
-      navigator.hardwareConcurrency <= 4 ||
-      matchMedia("(prefers-reduced-motion:reduce)").matches
-    )
-      return;
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    const syncMotion = () => setReduced(preference.matches);
+    syncMotion();
+    preference.addEventListener("change", syncMotion);
     const gl = document.createElement("canvas").getContext("webgl2");
     if (gl) {
       gl.getExtension("WEBGL_lose_context")?.loseContext();
       enable(true);
     }
+    return () => preference.removeEventListener("change", syncMotion);
   }, []);
   const layers = [
     ["Frontend", "React · TypeScript · JavaScript", "melkyfb.github.io"],
@@ -61,7 +62,7 @@ export default function Stack({ pt }: { pt: boolean }) {
       <div className="view" aria-hidden="true">
         {ready ? (
           <Suspense fallback={fallback}>
-            <Glass index={index} toggle={toggle} />
+            <Glass index={index} toggle={toggle} reduced={reduced} />
           </Suspense>
         ) : (
           fallback

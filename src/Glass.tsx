@@ -207,13 +207,13 @@ function Detail({ i }: { i: number }) {
     </>
   );
 }
-function Layer({ i, index, toggle }) {
+function Layer({ i, index, toggle, reduced }) {
   const group = useRef<Group>(null);
   const [hover, setHover] = useState(false);
   const target = index === i ? 0.32 : hover ? 0.13 : 0;
   useFrame(({ invalidate }, dt) => {
     const pos = group.current.position;
-    pos.x = MathUtils.damp(pos.x, target, 13, Math.min(dt, 0.05));
+    pos.x = reduced ? target : MathUtils.damp(pos.x, target, 13, Math.min(dt, 0.05));
     pos.z = pos.x;
     pos.y = pos.x * 1.55;
     if (Math.abs(pos.x - target) > 0.001) invalidate();
@@ -267,7 +267,7 @@ export default function Glass(props) {
     <Canvas
       orthographic
       frameloop="demand"
-      dpr={[1, 1.6]}
+      dpr={navigator.hardwareConcurrency <= 4 ? 1 : [1, 1.6]}
       camera={{ position: [6, 3.37, 6], zoom: 80 }}
       gl={{ powerPreference: "low-power", antialias: true }}
     >
