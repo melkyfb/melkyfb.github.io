@@ -28,7 +28,7 @@
 
 ---
 
-## 1. Duas rotas de consultoria e navegação
+## Task 1: Duas rotas de consultoria e navegação
 
 - [ ] Antes de editar, medir a base conforme a tarefa 6, seguindo os perfis de docs/ui-ux-validation.md.
 
@@ -39,7 +39,7 @@ Alterar src/pages/[...path].astro, src/navigation.ts, src/ui.ts, src/style.css e
 - [ ] Acrescentar uma entrada por idioma a getStaticPaths com prop consulting: boolean e item nulo. Em url(l) tratar a rota antes do artigo. Gerar título, canonical e alternância PT/EN próprios. Renderizar Consulting({pt: boolean}) com retrato, credenciais compartilhadas, acesso ao portfólio e contato local. Links para outras seções apontam à raiz localizada. Separar inicialização de mapa, relógio e formulário em ui.ts por presença do respectivo elemento.
 - [ ] Ajustar breakpoint em CSS e matchMedia juntos conforme largura medida. Conferir 21 páginas no build e repetir os testes. Commit `feat: add bilingual consulting routes`.
 
-## 2. Perguntas e diagrama A+B
+## Task 2: Perguntas e diagrama A+B
 
 Criar src/services.ts, src/service-map.ts, src/components/ServiceMap.astro, tests/services.spec.ts. Alterar Consulting.astro, src/pages/[...path].astro, src/language.ts, src/ui.ts e src/style.css.
 
@@ -48,7 +48,7 @@ Criar src/services.ts, src/service-map.ts, src/components/ServiceMap.astro, test
 - [ ] Definir services com slug, pt e en, cada tradução com label, question e approach. Usar cloud, migration, security, development, hardware, software, refactoring e teams. Exportar `readService(url: URL): string | null` com lista permitida e `initServices(): void`. Priorizar serviço explícito, senão escolher uma única vez por carregamento. Traduzir pelo slug validado, mantendo a seção, o parâmetro project e a transferência de rascunho existentes.
 - [ ] Implementar abertura clara com fotografia e pergunta, preservando os CTAs da home. Na consultoria, rede azul com oito botões, centro M., caminhos SVG decorativos e resposta ao lado ou abaixo. Usar a paleta e fontes da especificação. Manter o foco no botão e anunciar atualização. Não incluir o seletor de protótipos. Validar as 16 perguntas a 320 px. Repetir testes. Commit `feat: connect bilingual questions to service diagram`.
 
-## 3. Preços e encerramento automático
+## Task 3: Preços e encerramento automático
 
 Criar src/pricing.ts, src/components/Pricing.astro e tests/pricing.spec.ts. Integrar em Consulting.astro, src/pages/[...path].astro, src/ui.ts e src/style.css.
 
@@ -57,7 +57,7 @@ Criar src/pricing.ts, src/components/Pricing.astro e tests/pricing.spec.ts. Inte
 - [ ] Exportar `prices(lang: "pt" | "en", now: number): [string,string,string]` e `initPricing(): void`. HTML estático com valores regulares. Atualizar em conjunto a oferta nas duas aberturas e a tabela de cinco modalidades. Exibir preço anterior riscado só para hora técnica. Manter conversa gratuita e projeto sob consulta. Usar temporizador limitado a 24 h, recalcular em pageshow e visibilitychange.
 - [ ] Simular aba aberta com page.clock e retorno de suspensão. Confirmar `await expect(page.locator('[data-offer]:visible')).toHaveCount(0)` após a virada, sem preço riscado nem oferta com JS desativado. Repetir testes. Commit `feat: schedule holiday pricing and quote-only packages`.
 
-## 4. Contato adaptativo e contextual
+## Task 4: Contato adaptativo e contextual
 
 Criar src/components/ContactDock.astro, src/contact-links.ts e tests/channels.spec.ts. Alterar src/pages/[...path].astro, Consulting.astro, Pricing.astro, src/project-context.ts, src/ui.ts e src/style.css.
 
@@ -66,7 +66,7 @@ Criar src/components/ContactDock.astro, src/contact-links.ts e tests/channels.sp
 - [ ] Exportar `initContactLinks(): void`. Montar https://wa.me/5564992295863 via URLSearchParams somente com nomes públicos validados, sem preços. Priorizar modalidade escolhida, depois contexto atual de serviço ou projeto. Ler a referência atual do DOM ao abrir. Oferecer tel:+5564992295863 e mailto para contato@melky.tech ou contact@melky.tech. Preservar Web3Forms e o convite atual dos artigos, acrescentando link à consultoria.
 - [ ] Usar IntersectionObserver para exibir o botão expansível depois da abertura ou título do artigo, recolher no contato e ocultar durante diálogos. No celular, barra com WhatsApp e ligação, área segura e espaço para foco. Confirmar que o botão não cobre preços ou rodapé. Repetir testes. Commit `feat: add contextual contact channels`.
 
-## 5. Reserva gratuita
+## Task 5: Reserva gratuita
 
 Criar src/components/Booking.astro, src/booking.ts e tests/booking.spec.ts. Integrar em Consulting.astro, Pricing.astro, src/ui.ts e src/style.css.
 
@@ -75,7 +75,7 @@ Criar src/components/Booking.astro, src/booking.ts e tests/booking.spec.ts. Inte
 - [ ] Exportar `initBooking(): void`. Usar links reais com target=_blank e rel=noopener na abertura e conversa gratuita. No desktop interceptar clique simples e abrir um único dialog.showModal() com título, fechar, link alternativo e iframe com URL exata da especificação. Desmontar ao fechar ou mudar para celular e restaurar foco. Não interpretar load como confirmação de reserva.
 - [ ] Testar redimensionamento com modal aberto, ausência de reserva nos pacotes pagos e link direto no celular. Repetir testes. Commit `feat: integrate on-demand Google booking`.
 
-## 6. Regressão e evidências
+## Task 6: Regressão e evidências
 
 Alterar tests/regression.spec.ts e docs/ui-ux-validation.md. Usar a referência de produção da base registrada na tarefa 1.
 
