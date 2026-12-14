@@ -386,7 +386,9 @@ article h2 {
   .links {
     order: 3;
     width: 100%;
-    font-size: 14px;
+    gap: 4px;
+    font-size: clamp(11px, 3.45vw, 14px);
+    white-space: nowrap;
   }
   .hero {
     height: calc(95vw + 325px);
