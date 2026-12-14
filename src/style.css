@@ -412,12 +412,37 @@ section .blue,
 .badges img {
   margin: 0 auto 1em;
 }
-input:not([hidden]),
+.email-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+#email, #copy, #copy-message:not([hidden]), form output a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+#copy, #copy-message {
+  border: 1px solid;
+  padding-inline: 16px;
+  border-radius: 24px;
+}
+form [role=status], form label span {
+  display: block;
+}
+form [aria-invalid=true] {
+  border: 2px solid currentColor;
+  margin-bottom: 0;
+}
+form label span:not(:empty) {
+  margin-bottom: 1em;
+}
+input:not([hidden]):not([type=hidden]),
 textarea {
   display: block;
   padding: 0.6em;
   width: 100%;
-  border: 1px solid #96aaca;
+  border: 1px solid #737f95;
   border-radius: 10px;
   margin: 0.3em 0 1em;
 }

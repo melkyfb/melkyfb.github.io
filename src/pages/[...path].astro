@@ -393,10 +393,13 @@ const certs = [
                 <p>
                   Goiânia, GO · <time></time>
                 </p>
-                <a id="email" href={"mailto:" + email}>
-                  {email}
-                </a>{" "}
-                <button id="copy">{t("Copiar", "Copy")}</button>
+                <div class="email-actions">
+                  <a id="email" href={"mailto:" + email}>
+                    {email}
+                  </a>
+                  <button id="copy">{t("Copiar", "Copy")}</button>
+                </div>
+                <span id="copy-status" role="status"></span>
                 <p>
                   <a href="https://www.linkedin.com/in/devsalem/">LinkedIn</a>　
                   <a href={github}>GitHub</a>
@@ -427,12 +430,14 @@ const certs = [
                   {t("Mensagem", "Message")}
                   <textarea name="message" required></textarea>
                 </label>
-                <button class="cta">
+                <button class="cta" type="submit">
                   {key
                     ? t("Enviar mensagem", "Send message")
                     : t("Abrir no e-mail", "Open in email app")}
                 </button>
                 <output aria-live="polite"></output>
+                <button hidden type="button" id="copy-message">{t("Copiar mensagem", "Copy message")}</button>
+                <span role="status" id="message-status"></span>
               </form>
             </div>
           </section>

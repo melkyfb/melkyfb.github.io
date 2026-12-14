@@ -1,3 +1,4 @@
+import { initContact } from "./contact";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { initNavigation } from "./navigation";
@@ -49,45 +50,5 @@ if (document.querySelector(".hero")) {
     map.setAttribute("aria-pressed", String(!frame));
     map.innerText = frame ? initial : pt ? "Voltar à foto" : "Back to photo";
   };
-  const email = document.querySelector("#email")!.textContent!;
-  const copy = document.querySelector<HTMLButtonElement>("#copy")!;
-  copy.onclick = async () => {
-    try {
-      await navigator.clipboard.writeText(email);
-      copy.textContent = pt ? "Copiado" : "Copied";
-    } catch {
-      window.prompt("E-mail", email);
-    }
-    setTimeout(() => (copy.textContent = pt ? "Copiar" : "Copy"), 1900);
-  };
-  const form = document.querySelector("form")!;
-  form.onsubmit = async (e) => {
-    e.preventDefault();
-    const fd = new FormData(form);
-    if (!fd.get("access_key")) {
-      location.href =
-        "mailto:" +
-        email +
-        "?subject=Melky.tech&body=" +
-        encodeURIComponent(
-          [fd.get("name"), fd.get("email"), fd.get("message")].join("\n"),
-        );
-      return;
-    }
-    const b = form.querySelector("button")!,
-      out = form.querySelector("output")!;
-    b.disabled = true;
-    try {
-      const r = await fetch(form.action, { method: "POST", body: fd });
-      if (!(await r.json()).success) throw Error();
-      form.reset();
-      out.value = pt ? "Mensagem enviada." : "Message sent.";
-    } catch {
-      out.value = pt
-        ? "Falha no envio. Use o e-mail ao lado."
-        : "Could not send. Please email me directly.";
-    } finally {
-      b.disabled = false;
-    }
-  };
+  initContact(document.querySelector("form")!);
 }
