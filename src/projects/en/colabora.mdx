@@ -4,7 +4,11 @@ slug: colabora
 tech: React · Tiptap · Yjs · FastAPI
 summary: How can people keep editing while documents are being processed?
 order: 2
+flowTitle: Real-time editing
+flow: [Tiptap, Yjs, WebSocket, Hocuspocus]
 ---
+
+{/* github.com/melkyfb/colabora @ 81afdff frontend/src/Editor.tsx, frontend/src/api.ts */}
 
 ## Solution
 
@@ -12,4 +16,4 @@ In this proof of concept, the Tiptap editor uses Yjs to merge changes from multi
 
 ## Engineering decision
 
-Processing requests go to the Python API over HTTP. This keeps real-time collaboration independent of AI workloads.
+To convert a document, the editor sends an HTTP request to the Python API. Edits can continue over the WebSocket while conversion runs.

@@ -4,7 +4,11 @@ slug: robot-fleet-telemetry
 tech: AWS IoT Core · Terraform · TypeScript
 summary: How can a fleet stay in sync across connection drops?
 order: 1
+flowTitle: Telemetry ingestion
+flow: [Robots, AWS IoT Core, SQS, Lambda, DynamoDB]
 ---
+
+{/* github.com/melkyfb/robot-fleet-telemetry @ d19b043 infra/ingest.tf, services/ingest/src/handler.ts */}
 
 ## Solution
 
@@ -12,4 +16,4 @@ Robots send telemetry over MQTT. SQS separates ingestion from processing. A Lamb
 
 ## Engineering decision
 
-Idempotent writes prevent duplicate records. Device Shadow holds the desired state until a robot reconnects.
+The queue can deliver a message twice. A conditional write in DynamoDB keeps the second delivery from overwriting the reading for the same robot and timestamp. Device Shadow retains the desired state until the robot reconnects.

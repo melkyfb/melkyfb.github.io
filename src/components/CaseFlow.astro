@@ -1,0 +1,36 @@
+---
+interface Props {
+  steps: string[];
+  title: string;
+}
+const { steps, title } = Astro.props;
+---
+<figure class="case-flow">
+  <figcaption>{title}</figcaption>
+  <ol data-flow role="list" aria-label={title}>
+    {steps.map((step, i) => (
+      <li>
+        {i > 0 && <span aria-hidden="true"></span>}
+        {step}
+      </li>
+    ))}
+  </ol>
+</figure>
+<style>
+  figure { margin: 1.5em 0; }
+  figcaption { font-weight: 700; }
+  ol, li { display: flex; align-items: center; gap: .6em; }
+  ol {
+    margin-top: .6em;
+    padding: 1em;
+    background: var(--soft);
+    font-size: .9em;
+    flex-wrap: wrap;
+  }
+  span::before { content: "→"; }
+  span { color: var(--link); }
+  @media (max-width: 760px) {
+    ol, li { flex-direction: column; gap: .25em; }
+    span { transform: rotate(90deg); }
+  }
+</style>

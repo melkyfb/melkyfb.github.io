@@ -6,10 +6,12 @@ summary: How do two services share a private network?
 order: 5
 ---
 
+{/* github.com/melkyfb/hermes-cloud-infra @ 4dc2fe6 infra/lib/ecs-stack.ts */}
+
 ## Solution
 
 The repository defines an OpenAI-compatible proxy and a messaging gateway. Both run on ECS Fargate inside a private VPC.
 
 ## Engineering decision
 
-CDK keeps network and service configuration in code so changes can be reviewed before deployment.
+CDK defines the proxy and the agent as separate services in private subnets. This lets the team roll out a proxy update without redeploying the agent.

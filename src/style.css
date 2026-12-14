@@ -771,3 +771,4 @@ article h2 {
     padding-top: 12px;
   }
 }
+article h1 { overflow-wrap: anywhere; }

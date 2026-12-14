@@ -4,7 +4,11 @@ slug: job-hunter
 tech: Tauri · TypeScript · Python
 summary: How can one desktop app support manual and automated job searches?
 order: 6
+flowTitle: Manual search without a forced refresh
+flow: [Search, Python, Profile, Cache]
 ---
+
+{/* github.com/melkyfb/job-hunter @ 7fc1572 src-tauri/src/lib.rs, backend/app/routers/jobs.py */}
 
 ## Solution
 
@@ -12,4 +16,4 @@ Job Hunter brings together a professional profile, job listings and automated se
 
 ## Engineering decision
 
-The build packages the Python backend with PyInstaller and bundles it with the Tauri app. The TypeScript interface and Python services can evolve independently.
+Tauri starts a local Python service. After loading the profile, the service checks for cached results matching the query, location and result limit. A match completes the search without contacting external sources again.

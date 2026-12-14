@@ -4,7 +4,11 @@ slug: awesome-download-manager
 tech: Tauri · Rust · React · SQLite
 summary: Como controlar o uso de banda sem perder o histórico de downloads?
 order: 8
+flowTitle: Gravação de um bloco
+flow: [Bloco recebido, Token Bucket, Arquivo]
 ---
+
+{/* github.com/melkyfb/awesome-download-manager @ d4c81df src-tauri/src/download/engine.rs, src-tauri/src/download/speed.rs */}
 
 ## Solução
 
@@ -12,4 +16,4 @@ O aplicativo reúne transferências por HTTP, HTTPS e FTP em uma interface React
 
 ## Decisão técnica
 
-O algoritmo Token Bucket repõe créditos de transferência em ritmo constante. Cada download consome esses créditos, permitindo pequenas rajadas sem ultrapassar a taxa média configurada.
+O Token Bucket repõe créditos em bytes conforme a taxa configurada. Se faltam créditos para o bloco recebido, o aplicativo espera antes de gravá-lo. Isso permite rajadas curtas. A velocidade efetiva também depende da conexão e do servidor.

@@ -6,10 +6,12 @@ summary: Como organizar dois serviços em uma rede privada?
 order: 4
 ---
 
+{/* github.com/melkyfb/hermes-cloud-infra @ 4dc2fe6 infra/lib/ecs-stack.ts */}
+
 ## Solução
 
 O repositório descreve um proxy compatível com a API da OpenAI e um gateway de mensagens. Ambos rodam no ECS Fargate em uma VPC privada.
 
 ## Decisão técnica
 
-O CDK mantém a configuração da rede e dos serviços em código, permitindo revisar as alterações antes da implantação.
+O CDK define o proxy e o agente como serviços separados em sub-redes privadas. Com isso, uma nova versão do proxy pode entrar em produção sem uma nova implantação do agente.

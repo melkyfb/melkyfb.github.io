@@ -5,6 +5,7 @@ import "@fontsource-variable/hanken-grotesk/index.css";
 import "@fontsource-variable/schibsted-grotesk/index.css";
 import "../style.css";
 import repos from "../repos.json";
+import CaseFlow from "../components/CaseFlow.astro";
 import Stack from "../Stack";
 export function getStaticPaths() {
   const all = import.meta.glob("../projects/*/*.mdx", { eager: true });
@@ -162,13 +163,16 @@ const certs = [
           <h1>{data.name}</h1>
           <p>{data.tech}</p>
           <h2>{data.summary}</h2>
+          {data.flow?.length > 0 && (
+            <CaseFlow steps={data.flow} title={data.flowTitle} />
+          )}
           <Content />
           {meta && (
             <p>
               {[
                 meta.language,
-                "★ " + meta.stars,
-                meta.forks + " forks",
+                meta.stars > 0 && "★ " + meta.stars,
+                meta.forks > 0 && meta.forks + " forks",
                 meta.license,
                 meta.date,
               ]
