@@ -1,3 +1,4 @@
+import { initServices } from "./service-map";
 import { initLanguage } from "./language";
 import { initContact } from "./contact";
 import { gsap } from "gsap";
@@ -6,6 +7,7 @@ import { initNavigation } from "./navigation";
 initNavigation();
 const form = document.querySelector("form");
 initLanguage(form);
+initServices();
 const pt = document.documentElement.lang.startsWith("pt");
 const header = document.querySelector("header")!;
 function pin() {

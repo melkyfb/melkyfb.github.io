@@ -6,6 +6,7 @@ import "@fontsource-variable/schibsted-grotesk/index.css";
 import "../style.css";
 import repos from "../repos.json";
 import CaseFlow from "../components/CaseFlow.astro";
+import ServiceMap from "../components/ServiceMap.astro";
 import Consulting from "../components/Consulting.astro";
 import Stack from "../Stack";
 export function getStaticPaths() {
@@ -233,6 +234,7 @@ const certs = [
               ))}
             </div>
           </section>
+          {consulting && <ServiceMap pt={pt} />}
           {!consulting && (<>
           <section id={path}>
             <h2>{t("Problemas que resolvi", "Problems I’ve solved")}</h2>
