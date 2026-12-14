@@ -10,16 +10,31 @@ export function initNavigation(): void {
     document.documentElement.style.scrollPaddingTop = header.offsetHeight + 12 + "px";
   }).observe(header);
 
-  function focusSection() {
+  function focusSection(align = false) {
     const target = document.getElementById(location.hash.slice(1));
     const heading = target?.querySelector("h2");
     if (target?.matches("section") && heading) {
       heading.tabIndex = -1;
       heading.focus({ preventScroll: true });
+      if (align) {
+        // Wait for text reflow and the dialog's scroll lock to clear.
+        document.fonts.ready.then(() => requestAnimationFrame(() => {
+          if (document.activeElement === heading && location.hash === "#" + target.id) {
+            heading.scrollIntoView({ block: "start", behavior: "instant" });
+          }
+        }));
+      }
     }
   }
-  addEventListener("pageshow", focusSection);
-  addEventListener("hashchange", focusSection);
+  addEventListener("pageshow", event => {
+    const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+    if (!event.persisted && navigation?.type === "navigate") focusSection(true);
+  });
+  let selectedHash = "";
+  addEventListener("hashchange", () => {
+    focusSection(selectedHash === location.hash);
+    selectedHash = "";
+  });
 
   if (!panel.showModal) return;
   function layout() {
@@ -42,6 +57,8 @@ export function initNavigation(): void {
     const link = (event.target as Element).closest("a");
     if (!link || event.defaultPrevented) return;
     panel.close();
-    if (link.hash && link.hash === location.hash) focusSection();
+    if (!link.hash || link.pathname !== location.pathname) return;
+    if (link.hash === location.hash) focusSection(true);
+    else selectedHash = link.hash;
   });
 }
