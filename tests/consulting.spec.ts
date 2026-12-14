@@ -2,17 +2,27 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function openNavigation(page: Page) {
   await page.evaluate(() => document.fonts.ready);
-  if (await page.locator("#menu").isVisible()) await page.locator("#menu").click();
-  const controls = page.locator("nav > .links a, nav > .languages a, nav > .logo, nav > button:visible");
-  const boxes = await controls.evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().toJSON()));
-  for (const [i, box] of boxes.entries()) {
-    expect(box.right).toBeLessThanOrEqual(page.viewportSize()!.width);
-    if (i) expect(box.left).toBeGreaterThanOrEqual(boxes[i - 1].right);
+  async function checkControls(selector: string) {
+    const boxes = await page.locator(selector).evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().toJSON()));
+    for (const [i, box] of boxes.entries()) {
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(page.viewportSize()!.width);
+      for (const other of boxes.slice(0, i)) {
+        expect(box.right <= other.left || other.right <= box.left ||
+          box.bottom <= other.top || other.bottom <= box.top).toBe(true);
+      }
+    }
+  }
+  await checkControls("nav a:visible, nav button:visible");
+  if (await page.locator("#menu").isVisible()) {
+    await page.locator("#menu").click();
+    await expect(page.locator("#panel .links")).toBeVisible();
+    await checkControls("#panel a:visible, #panel button:visible");
   }
 }
 
 for (const pt of [true, false]) {
-  for (const width of [320, 760, 761, 900, 961, 1440]) {
+  for (const width of [320, 760, 761, 900, 960, 961, 1440]) {
     const base = pt ? "/pt/" : "/en/";
     test(`Consultoria e retorno ${base} ${width}`, async ({ page }) => {
       await page.route("**/*", route =>

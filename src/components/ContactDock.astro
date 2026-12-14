@@ -4,7 +4,7 @@ const { pt, inline, project } = Astro.props;
 const label = pt ? "Contato rápido" : "Quick contact";
 ---
 <div class={inline ? "direct-contact" : "dock"} id={inline ? undefined : "contact-dock"}
-  hidden={!inline} data-case={project} role="group" aria-label={label}>
+  hidden={!inline} data-case={project} role={inline ? "group" : "region"} aria-label={label}>
   {!inline && (
     <button type="button" aria-label={label} aria-expanded="false" aria-controls="channels">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
