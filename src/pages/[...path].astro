@@ -1,6 +1,8 @@
 ---
 import "@fontsource-variable/manrope/index.css";
 import "@fontsource-variable/instrument-sans/index.css";
+import "@fontsource-variable/hanken-grotesk/index.css";
+import "@fontsource-variable/schibsted-grotesk/index.css";
 import "../style.css";
 import repos from "../repos.json";
 import Stack from "../Stack";
@@ -44,6 +46,10 @@ const key = pt
   ? import.meta.env.PUBLIC_FORM_PT
   : import.meta.env.PUBLIC_FORM_EN;
 const role = t("Engenheiro Full Stack Sênior", "Senior Full Stack Engineer");
+const pitch = t(
+  "Sou Melky Fernandes, engenheiro de software com mais de 12 anos de experiência. Desenvolvo soluções sob medida, automatizo processos e conecto sistemas para simplificar a operação da sua empresa.",
+  "I am Melky Fernandes, a software engineer with over 12 years of experience. I build custom software, automate workflows and connect systems to simplify your day-to-day operations.",
+);
 const cv = "/references/Curriculum%20Vitae.pdf";
 const github = "https://github.com/melkyfb";
 const jobs = [
@@ -83,21 +89,21 @@ const jobs = [
 const certs = [
   [
     "AWS Certified Solutions Architect – Associate",
-    "https://www.credly.com/badges/7df0dc56-c572-49e4-a560-8bbdf3623069",
+    "https://www.credly.com/badges/408d9540-261e-4146-a221-20e416145595/linked_in",
     "https://images.credly.com/images/0e284c3f-5164-4b21-8660-0d84737941bc/linkedin_thumb_image.png",
-    "Credly · 07/2022",
+    t("Verificar credencial", "Verify credential"),
   ],
   [
     "AWS Certified Cloud Practitioner",
-    "https://www.credly.com/badges/0332c38f-6a07-4fed-979d-7d6fcaefb320",
+    "https://www.credly.com/badges/2a41d500-9a71-4692-b583-135847c8c340/linked_in",
     "https://images.credly.com/images/00634f82-b07f-4bbd-a6bb-53de397fc3a6/linkedin_thumb_image.png",
-    "Credly · 06/2022",
+    t("Verificar credencial", "Verify credential"),
   ],
   [
     "CompTIA Security+",
-    "https://www.credly.com/org/comptia/badge/comptia-security",
+    "https://cp.certmetrics.com/CompTIA/en/public/verify/credential/7df4598ca2004638aca4bcfdd6523beb",
     "https://images.credly.com/images/d3cb5ac3-8bd2-471a-a27c-f447bf16da47/blob",
-    "CompTIA · 07/2026 – 07/2029",
+    t("Verificar credencial", "Verify credential"),
   ],
 ];
 ---
@@ -109,7 +115,7 @@ const certs = [
     <title>{data?.name||'Melky Fernandes'} | {role} | Melky.tech</title>
     <meta
       name="description"
-      content={data?.summary || role + " · React, Java, AWS · Goiânia, Brasil"}
+      content={data?.summary || pitch}
     />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     {["pt", "en"].map((l) => (
@@ -173,21 +179,35 @@ const certs = [
         <>
           <div class="hero">
             <div class="intro">
-              <h1>
-                Melky
-                <br />
-                Fernandes
-              </h1>
-              <p>{role}</p>
-              <a class="cta" href={"#" + path}>
-                {t("Ver projetos", "View projects")}
+              <h1>{t("Qual problema da sua empresa podemos resolver com software?", "What problem can we solve for your business with software?")}</h1>
+              <p>{pitch}</p>
+              <a class="cta" href={t("#contato", "#contact")}>
+                {t("Conversar sobre meu projeto", "Discuss my project")}
               </a>
-              <a href={cv}>{t("Currículo", "Résumé")}</a>
+              <a href={"#" + path}>{t("Ver projetos", "View projects")}</a>
             </div>
             <img src="/melky.webp" alt="Melky Fernandes" fetchpriority="high" />
           </div>
+          <section class="credentials">
+            <h2>{t("Certificações", "Certifications")}</h2>
+            <div class="badges">
+              {certs.map(([name, href, img, label]) => (
+                <a href={href}>
+                  <img
+                    loading="eager"
+                    width="125"
+                    height="125"
+                    alt=""
+                    src={img}
+                  />
+                  {name}
+                  <small>{label}</small>
+                </a>
+              ))}
+            </div>
+          </section>
           <section id={path}>
-            <h2>{t("Projetos selecionados", "Selected projects")}</h2>
+            <h2>{t("Problemas que resolvi", "Problems I’ve solved")}</h2>
             <div class="projects">
               {list.map(({ frontmatter: f }, i) => (
                 <a class="project" href={base + path + "/" + f.slug + "/"}>
@@ -336,24 +356,10 @@ const certs = [
           </section>
           <section id={t("formacao", "education")}>
             <h2>
-              {t("Formação e certificações", "Education and credentials")}
+              {t("Formação acadêmica", "Education")}
             </h2>
-            <div class="badges">
-              {certs.map(([name, href, img, date]) => (
-                <a href={href}>
-                  <img
-                    loading="lazy"
-                    width="125"
-                    height="125"
-                    alt=""
-                    src={img}
-                  />
-                  {name}
-                  <small>{date}</small>
-                </a>
-              ))}
-            </div>
-            <h3>{t("Formação acadêmica", "Education")}</h3>
+
+
             <p>
               {t(
                 "Especialização em Ciência de Dados",
@@ -370,13 +376,13 @@ const certs = [
             </p>
           </section>
           <section id={t("contato", "contact")}>
-            <h2>{t("Vamos conversar?", "Let’s talk")}</h2>
+            <h2>{t("Qual é o seu desafio?", "What’s your challenge?")}</h2>
             <div class="duo">
               <div>
                 <p>
                   {t(
-                    "Sempre aberto a boas conversas, projetos interessantes e novas colaborações, no Brasil e no exterior.",
-                    "Always open to meaningful conversations, interesting projects, and new collaborations in Brazil and beyond.",
+                    "Conte como sua equipe trabalha hoje, onde perde tempo e o que gostaria de mudar. Trabalho remotamente com empresas do Brasil e do exterior.",
+                    "Tell me how your team works today, where you lose time and what you’d like to change. I work remotely with companies in Brazil and abroad.",
                   )}
                 </p>
                 <p>
