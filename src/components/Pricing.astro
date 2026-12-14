@@ -1,0 +1,40 @@
+---
+import { prices, end } from "../pricing";
+import Offer from "./Offer.astro";
+interface Props { pt: boolean }
+const { pt } = Astro.props;
+const regular = prices(pt ? "pt" : "en", end);
+const plans = pt ? [
+  ["Conversa inicial", "15 min para entender o problema"],
+  ["Hora técnica", "1 h para resolver uma dúvida pontual"],
+  ["Diagnóstico", "3 h de análise e recomendações"],
+  ["Consultoria estratégica", "8 h para definir prioridades e próximos passos"],
+  ["Projeto personalizado", "Implementação com escopo definido em conjunto"],
+] : [
+  ["First call", "15 min to understand the issue"],
+  ["Hourly consulting", "1 hour to tackle a specific question"],
+  ["Assessment", "3 hours of analysis and recommendations"],
+  ["Strategic consulting", "8 hours to set priorities and next steps"],
+  ["Custom project", "Implementation with a scope we define together"],
+];
+---
+<section id="prices">
+  <div>
+    <h2>{pt ? "Quanto custa a consultoria?" : "How much does consulting cost?"}</h2>
+    <p><Offer pt={pt} />{pt ? "Escolha uma modalidade para falar comigo." : "Choose an option to get in touch."}</p>
+  </div>
+  <div>
+    {plans.map(([name, detail], i) => (
+      <a class="price" data-plan={i ? name : undefined}
+        href={i ? (pt ? "#contato" : "#contact") : "https://calendar.app.google/fiTs7RYDPfx2Pt249"}
+        target={i ? undefined : "_blank"} rel={i ? undefined : "noopener"}>
+        <span>{name}<small>{detail}</small></span>
+        <b>
+          {i === 1 && <del hidden data-offer>{regular[0]} </del>}
+          {i === 0 ? (pt ? "Grátis" : "Free") : i === 4 ? (pt ? "Sob consulta" : "Custom quote") :
+            <span data-rate={i-1}>{regular[i-1]}</span>}
+        </b>
+      </a>
+    ))}
+  </div>
+</section>

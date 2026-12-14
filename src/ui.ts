@@ -1,3 +1,4 @@
+import { initPricing } from "./pricing";
 import { initServices } from "./service-map";
 import { initLanguage } from "./language";
 import { initContact } from "./contact";
@@ -8,6 +9,7 @@ initNavigation();
 const form = document.querySelector("form");
 initLanguage(form);
 initServices();
+initPricing();
 const pt = document.documentElement.lang.startsWith("pt");
 const header = document.querySelector("header")!;
 function pin() {

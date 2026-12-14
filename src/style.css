@@ -772,7 +772,7 @@ article h2 {
     min-height: 44px;
     line-height: 1.5;
   }
-  .hero .intro a:last-child {
+  .hero .intro a:not(.cta) {
     padding-top: 12px;
   }
 }
@@ -812,7 +812,7 @@ article h1 { overflow-wrap: anywhere; }
   color: var(--link);
 }
 
-.intro a:last-child,
+.intro a:not(.cta),
 .projects + a,
 details > a,
 .row a,
@@ -940,4 +940,59 @@ footer a {
   #services h2 { font-size: 30px; }
   #services > p { margin: 8px 0; }
   .network { min-height: 226px; margin-bottom: 15px; }
+}
+
+[data-offer][hidden] { display: none !important; }
+.hero .intro a[data-offer]:not([hidden]) {
+  display: block;
+  width: fit-content;
+  color: var(--link);
+  padding-block: 12px;
+  font-size: 16px;
+}
+.intro [data-offer] b { white-space: nowrap; }
+.intro [data-rate] { font-style: normal; }
+#answer a[href="#prices"] { display: inline-flex; align-items: center; min-height: 44px; }
+#prices {
+  width: 100%;
+  max-width: none;
+  padding: clamp(42px, 6vw, 110px) 5.5%;
+  background: var(--soft);
+  display: grid;
+  grid-template-columns: 40% 54%;
+  gap: 6%;
+}
+#prices h2 {
+  margin: 0 0 20px;
+  font-family: "Hanken Grotesk Variable", sans-serif;
+  font-weight: 720;
+  text-wrap: balance;
+}
+.price {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 20px 0;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+  color: var(--ink);
+  font-size: clamp(17px, 1.55vw, 24px);
+  font-weight: 650;
+}
+.price b { text-align: right; color: var(--link); white-space: nowrap; }
+.price small { display: block; }
+.price small, .price del, #prices p {
+  font-weight: 400;
+  color: color-mix(in srgb, var(--ink) 80%, var(--soft));
+}
+.price:hover, #answer a[href="#prices"]:hover, .intro a[data-offer]:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (max-width: 960px) {
+  #prices { grid-template-columns: 100%; gap: 34px; }
+  .price del:not([hidden]) { display: block; }
+}
+@media (max-width: 460px) {
+  .price b { white-space: normal; min-width: 86px; }
 }

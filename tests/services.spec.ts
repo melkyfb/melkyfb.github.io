@@ -48,7 +48,7 @@ test.describe("HTML estático", () => {
   test("Oito abordagens", async ({ page }) => {
     await page.goto("/pt/consultoria/#services");
     await expect(page.locator("#answer p:visible")).toHaveCount(8);
-    await expect(page.locator("#answer a:visible")).toHaveCount(8);
+    await expect(page.locator("#answer a[data-topic]:visible")).toHaveCount(8);
   });
 });
 

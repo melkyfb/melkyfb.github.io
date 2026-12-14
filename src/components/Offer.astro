@@ -1,0 +1,12 @@
+---
+interface Props { pt: boolean; href?: string }
+const { pt, href } = Astro.props;
+const until = pt ? "até 6 de janeiro de 2027" : "through January 6, 2027";
+---
+{href ? (
+  <a hidden data-offer href={href}>
+    {pt ? "Consultoria por " : "Consulting at "}<b><i data-rate="0"></i>/h</b> {until}
+  </a>
+) : (
+  <span hidden data-offer>{pt ? "Valores de fim de ano " : "Holiday rates "}{until}. </span>
+)}

@@ -7,6 +7,8 @@ import "../style.css";
 import repos from "../repos.json";
 import CaseFlow from "../components/CaseFlow.astro";
 import ServiceMap from "../components/ServiceMap.astro";
+import Offer from "../components/Offer.astro";
+import Pricing from "../components/Pricing.astro";
 import Consulting from "../components/Consulting.astro";
 import Stack from "../Stack";
 export function getStaticPaths() {
@@ -212,6 +214,7 @@ const certs = [
                 {t("Conversar sobre meu projeto", "Discuss my project")}
               </a>
               <a href={"#" + path}>{t("Ver projetos", "View projects")}</a>
+              <Offer pt={pt} href={consultingUrl(lang) + "#prices"} />
             </div>
             <img src="/melky.webp" alt="Melky Fernandes" fetchpriority="high" />
           </div>
@@ -234,7 +237,7 @@ const certs = [
               ))}
             </div>
           </section>
-          {consulting && <ServiceMap pt={pt} />}
+          {consulting && <><ServiceMap pt={pt} /><Pricing pt={pt} /></>}
           {!consulting && (<>
           <section id={path}>
             <h2>{t("Problemas que resolvi", "Problems I’ve solved")}</h2>
