@@ -25,7 +25,7 @@ const plans = pt ? [
   </div>
   <div>
     {plans.map(([name, detail], i) => (
-      <a class="price" data-plan={i ? name : undefined}
+      <a class="price" data-booking={i ? undefined : true} data-plan={i ? name : undefined}
         href={i ? (pt ? "#contato" : "#contact") : "https://calendar.app.google/fiTs7RYDPfx2Pt249"}
         target={i ? undefined : "_blank"} rel={i ? undefined : "noopener"}>
         <span>{name}<small>{detail}</small></span>

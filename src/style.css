@@ -1060,3 +1060,40 @@ footer a {
   .dock .channels { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
   .dock a { flex: 1; }
 }
+
+html:has(#booking[open]) { overflow: hidden; }
+#booking {
+  margin: auto;
+  width: min(94vw, 1150px);
+  height: min(92dvh, 900px);
+  border-radius: 18px;
+  background: var(--bg);
+  color: var(--ink);
+}
+#booking::backdrop { background: #061537ad; }
+#booking[open] { display: grid; grid-template-rows: auto 1fr; }
+#booking > div {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 14px 24px;
+  background: var(--hero);
+}
+#booking h2 {
+  margin: 0 auto 0 0;
+  font: 720 26px/1.1 "Hanken Grotesk Variable", sans-serif;
+}
+#booking a, #booking button {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--link);
+}
+#booking a { text-decoration: underline; }
+#booking button {
+  order: 1;
+  padding-inline: 18px;
+  border: 1px solid;
+  border-radius: 24px;
+}
+#booking iframe { position: static; min-height: 0; }
