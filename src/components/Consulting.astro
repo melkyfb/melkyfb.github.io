@@ -1,0 +1,17 @@
+---
+interface Props { pt: boolean }
+const { pt } = Astro.props;
+const t = (a: string, b: string) => pt ? a : b;
+---
+<div class="hero">
+  <div class="intro">
+    <h1>{t("Sua conta de nuvem cresceu mais que a sua empresa?", "Is your cloud bill growing faster than your business?")}</h1>
+    <p>{t(
+      "Sou Melky Fernandes. Analiso seu uso da AWS e de servidores locais para identificar custos que sua empresa pode evitar.",
+      "I’m Melky Fernandes. I review how you use AWS and on-site servers to identify costs your business could avoid."
+    )}</p>
+    <a class="cta" href={t("#contato", "#contact")}>{t("Falar comigo", "Contact me")}</a>
+    <a href={t("/pt/#projetos", "/en/#projects")}>{t("Ver projetos", "View projects")}</a>
+  </div>
+  <img src="/melky.webp" alt="Melky Fernandes" fetchpriority="high" />
+</div>

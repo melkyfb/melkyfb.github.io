@@ -21,14 +21,15 @@ for (const route of ["/pt/", "/en/", "/pt/projetos/colabora/"]) {
     await page.keyboard.press("Escape");
     await expect(menu).toBeFocused();
     await menu.click();
-    await page.setViewportSize({ width: 761, height: 844 });
+    await page.setViewportSize({ width: 961, height: 844 });
     await expect(dialog).toHaveCount(0);
     await expect(page.locator("body")).not.toHaveCSS("overflow", "hidden");
-    await expect(page.locator("nav a:visible")).toHaveCount(8);
+    await expect(page.locator("nav a:visible")).toHaveCount(9);
 
     await page.setViewportSize({ width: 320, height: 422 });
     await menu.click();
-    await expect(dialog.getByRole("link")).toHaveCount(7);
+    await expect(dialog.getByRole("link")).toHaveCount(8);
+    await expect(dialog.locator(".links a").first()).toHaveAttribute("href", route.startsWith("/pt/") ? "/pt/consultoria/" : "/en/consulting/");
     for (const control of await dialog.locator("a,button").all()) {
       const box = await control.boundingBox();
       expect(box!.width).toBeGreaterThanOrEqual(44);
