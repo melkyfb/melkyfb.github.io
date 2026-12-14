@@ -23,13 +23,13 @@ Chrome 158.0.8127.108, página /pt/ servida de dist em HTTP local, cache desativ
 | --- | --- | --- | ---: | ---: | ---: |
 | 1b66372 | 390 × 844 | 2× mais lenta | 948 | 0,00102 | 965268 |
 | 1b66372 | 1440 × 900 | normal | 1120 | 0,00137 | 965268 |
-| Revisão com ajustes de alvos | 390 × 844 | 2× mais lenta | 500 | 0,00102 | 971171 |
-| Revisão com ajustes de alvos | 1440 × 900 | normal | 432 | 0,00227 | 971171 |
+| ca8aebc | 390 × 844 | 2× mais lenta | 480 | 0,00102 | 971583 |
+| ca8aebc | 1440 × 900 | normal | 456 | 0,00227 | 971583 |
 
-As medianas ficaram abaixo dos limites de 2500 ms e 0,1. O carregamento inicial cresceu 5903 bytes. Nas 12 medições, o pedido de Glass ocorreu somente após rolar até as competências, dentro da janela seguinte de 1,8 s. A comparação é local e a variação do LCP da base (660 a 2192 ms) recomenda cautela ao interpretar o ganho.
+As medianas ficaram abaixo dos limites de 2500 ms e 0,1. O carregamento inicial cresceu 6315 bytes. Nas 12 medições, o pedido de Glass ocorreu somente após rolar até as competências, dentro da janela seguinte de 1,8 s. A comparação é local e a variação do LCP da base (660 a 2192 ms) recomenda cautela ao interpretar o ganho.
 
 No desktop, os eventos de deslocamento apontaram para navegação, link de projetos e credenciais durante a troca de fontes. Bloquear as fontes em um teste isolado zerou o CLS. Antecipar as quatro fontes latinas em outra simulação também zerou o CLS, mas o LCP passou de 492 para 720 ms nessa amostra. Mantive a configuração de fontes atual, já dentro das metas. Stack e Glass não precisaram de alterações.
 
 ## Reprodução
 
-Use Node 24, instale as dependências com npm ci e rode npm run build. Com Chrome instalado, defina PW_CHANNEL como chrome e execute npx playwright test --workers=2 sem outra prévia Astro ativa. Na rodada com a prévia local já aberta na porta 4578, a suíte usou uma configuração temporária apontando para esse servidor com service workers bloqueados. Os 54 testes passaram em 1,1 minuto, sem violações reportadas pelo axe nas 68 verificações.
+Use Node 24, instale as dependências com npm ci e rode npm run build. Com Chrome instalado, defina PW_CHANNEL como chrome e execute npx playwright test --workers=2 sem outra prévia Astro ativa. Na versão ca8aebc, os 57 testes passaram em 1,1 minuto com a configuração do repositório. O axe não reportou violações nas 68 verificações. A rodada incluiu navegação com referência e rascunho, além de acesso sem JavaScript em um build sem chave local.
