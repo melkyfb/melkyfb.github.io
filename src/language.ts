@@ -63,6 +63,8 @@ export function initLanguage(form: HTMLFormElement | null): void {
       const url = new URL(link.href);
       if (form) {
         url.hash = visibleSection(pt);
+        const project = form.querySelector<HTMLInputElement>("input[name=project]");
+        if (project) url.searchParams.set("project", project.value);
         const fields: Record<string, string> = {};
         for (const name of names) {
           const input = form.elements.namedItem(name) as HTMLInputElement;

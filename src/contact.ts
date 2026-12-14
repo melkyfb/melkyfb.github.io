@@ -1,4 +1,7 @@
+import { initProject } from "./project-context";
+
 export function initContact(form: HTMLFormElement): void {
+  const clearProject = initProject(form);
   const pt = document.documentElement.lang.startsWith("pt");
   const email = document.querySelector<HTMLAnchorElement>("#email")!;
   const message = form.querySelector("textarea")!;
@@ -70,6 +73,7 @@ export function initContact(form: HTMLFormElement): void {
       });
       if (!response.ok || (await response.json()).success !== true) throw Error();
       form.reset();
+      clearProject();
       status.value = pt ? "Mensagem enviada." : "Message sent.";
     } catch {
       const feedback = controller.signal.aborted

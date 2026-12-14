@@ -13,6 +13,7 @@ export function getStaticPaths() {
     const list = Object.entries(all)
       .filter(([k]) => k.includes("/" + lang + "/"))
       .map(([, v]) => v);
+    const catalog = list.map(({ frontmatter }) => [frontmatter.slug, frontmatter.name]);
     const featured = list
       .filter((entry) => entry.frontmatter.featured !== false)
       .sort((a, b) => a.frontmatter.order - b.frontmatter.order);
@@ -25,11 +26,11 @@ export function getStaticPaths() {
               item.frontmatter.slug
             : ""),
       },
-      props: { lang, list: featured, item },
+      props: { lang, catalog, list: featured, item },
     }));
   });
 }
-const { lang, list, item } = Astro.props;
+const { lang, catalog, list, item } = Astro.props;
 const pt = lang === "pt",
   t = (a, b) => (pt ? a : b);
 const base = "/" + lang + "/",
@@ -183,6 +184,12 @@ const certs = [
           <a class="cta" href={github + "/" + data.slug}>
             GitHub
           </a>
+          <div class="case-contact">
+            <h2>{t("Tem um desafio parecido?", "Facing a similar challenge?")}</h2>
+            <a href={base + "?project=" + encodeURIComponent(data.slug) + t("#contato", "#contact")}>
+              {t("Conversar sobre um projeto parecido", "Discuss a similar project")}
+            </a>
+          </div>
         </article>
       ) : (
         <>
@@ -417,6 +424,10 @@ const certs = [
               >
                 <input type="hidden" name="access_key" value={key || ""} />
                 <input hidden type="checkbox" name="botcheck" />
+                <div class="reference" hidden data-catalog={JSON.stringify(catalog)}>
+                  <span></span>
+                  <button type="button">{t("Remover projeto", "Remove project")}</button>
+                </div>
                 <label>
                   {t("Nome", "Name")}
                   <input name="name" autocomplete="name" required />
