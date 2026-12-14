@@ -1,6 +1,6 @@
 # Melky.tech — Consultoria e contato
 
-14 de dezembro de 2026 · Proposta para aprovação · Base 7ef44b8
+14 de dezembro de 2026 · Aprovada com opção B para os pacotes · Base 7ef44b8
 
 ## Objetivo
 
@@ -30,8 +30,8 @@ Usar Hanken Grotesk nos títulos e Instrument Sans nos textos. Alinhar à esquer
 | --- | --- | --- | --- |
 | Conversa inicial de 15 min | Grátis | Free | Grátis / Free |
 | Hora técnica | De R$ 350 por R$ 190 | De US$ 90 por US$ 50 | R$ 350 / US$ 90 |
-| Diagnóstico de 3 h | R$ 540 | US$ 140 | Sob consulta / Request a quote (proposta) |
-| Consultoria estratégica de 8 h | R$ 1.360 | US$ 360 | Sob consulta / Request a quote (proposta) |
+| Diagnóstico de 3 h | R$ 540 | US$ 140 | Sob consulta / Request a quote |
+| Consultoria estratégica de 8 h | R$ 1.360 | US$ 360 | Sob consulta / Request a quote |
 | Projeto personalizado | Sob consulta | Custom quote | Sob consulta / Custom quote |
 
 Valores por idioma. Encerrar em 07/01/2027 às 00h de Goiânia, equivalente a 03h UTC. Usar uma fonte de preços comum, reavaliar no carregamento, na virada e ao retornar à aba. Remover chamadas, valores riscados e textos promocionais inclusive nos contatos. HTML estático sem JavaScript apresenta condições regulares, sem oferta vencida. Nenhum desconto ou preço regular de pacote foi presumido.
