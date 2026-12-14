@@ -10,6 +10,7 @@ import ServiceMap from "../components/ServiceMap.astro";
 import Offer from "../components/Offer.astro";
 import Pricing from "../components/Pricing.astro";
 import Consulting from "../components/Consulting.astro";
+import ContactDock from "../components/ContactDock.astro";
 import Stack from "../Stack";
 export function getStaticPaths() {
   const all = import.meta.glob("../projects/*/*.mdx", { eager: true });
@@ -169,6 +170,7 @@ const certs = [
         </dialog>
       </nav>
     </header>
+    <ContactDock pt={pt} project={data?.name} />
     <main id="main" tabindex="-1">
       {data ? (
         <article>
@@ -201,6 +203,7 @@ const certs = [
             <a href={base + "?project=" + encodeURIComponent(data.slug) + t("#contato", "#contact")}>
               {t("Conversar sobre um projeto parecido", "Discuss a similar project")}
             </a>
+            <a href={consultingUrl(lang)}>{consultingTitle}</a>
           </div>
         </article>
       ) : (
@@ -422,6 +425,7 @@ const certs = [
                 <p>
                   Goiânia, GO · <time></time>
                 </p>
+                <ContactDock pt={pt} inline />
                 <div class="email-actions">
                   <a id="email" href={"mailto:" + email}>
                     {email}

@@ -12,6 +12,7 @@ export function initProject(form: HTMLFormElement) {
     if (!slug) return;
     row.hidden = true;
     row.querySelector("input")?.remove();
+    row.dispatchEvent(new Event("projectclear"));
     const url = new URL(location.href);
     url.searchParams.delete("project");
     history.replaceState(history.state, "", url);

@@ -1,3 +1,4 @@
+import { initContactLinks } from "./contact-links";
 import { initPricing } from "./pricing";
 import { initServices } from "./service-map";
 import { initLanguage } from "./language";
@@ -63,3 +64,4 @@ if (map) {
   };
 }
 if (form) initContact(form);
+initContactLinks();

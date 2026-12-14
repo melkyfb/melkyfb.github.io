@@ -1,0 +1,21 @@
+---
+interface Props { pt: boolean; inline?: boolean; project?: string }
+const { pt, inline, project } = Astro.props;
+const label = pt ? "Contato rápido" : "Quick contact";
+---
+<div class={inline ? "direct-contact" : "dock"} id={inline ? undefined : "contact-dock"}
+  hidden={!inline} data-case={project} role="group" aria-label={label}>
+  {!inline && (
+    <button type="button" aria-label={label} aria-expanded="false" aria-controls="channels">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 11a9 9 0 0 1-13 8l-5 2 1-6a9 9 0 1 1 17-4Z" />
+        <path d="M8 10h8m-8 4h5" />
+      </svg>
+    </button>
+  )}
+  <div class="channels" id={inline ? undefined : "channels"}>
+    <a data-whatsapp href="https://wa.me/5564992295863" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    <a href="tel:+5564992295863">{pt ? "Ligar" : "Call"}</a>
+    {!inline && <a href={pt ? "mailto:contato@melky.tech" : "mailto:contact@melky.tech"}>E-mail</a>}
+  </div>
+</div>

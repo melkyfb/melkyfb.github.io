@@ -996,3 +996,61 @@ footer a {
 @media (max-width: 460px) {
   .price b { white-space: normal; min-width: 86px; }
 }
+
+.case-contact a { margin: 4px 8px 4px 0; }
+.channels {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.channels a, .dock button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 24px;
+  font-size: 17px;
+  font-weight: 650;
+}
+.channels a {
+  padding-inline: 18px;
+  background: var(--soft);
+  color: var(--link);
+}
+.channels a:hover { text-decoration: underline; }
+.channels [data-whatsapp], .dock button {
+  background: #0744d9;
+  color: white;
+}
+.dock {
+  position: fixed;
+  z-index: 7;
+  right: max(5px, 2.75vw - 22px);
+  bottom: 24px;
+}
+.dock button {
+  box-shadow: 0 0 0 2px white, 0 4px 18px #06153730;
+}
+.dock .channels {
+  background: var(--bg);
+  box-shadow: 0 0 0 1px var(--line), 0 6px 30px #06153730;
+  padding: 10px;
+}
+@media (width > 960px) {
+  .dock button[aria-expanded=false] + .channels { display: none; }
+  .dock .channels {
+    position: absolute;
+    bottom: 56px;
+    right: 0;
+    flex-direction: column;
+    border-radius: 28px;
+  }
+}
+@media (max-width: 960px) {
+  :root { scroll-padding-bottom: calc(78px + env(safe-area-inset-bottom)); }
+  .dock { inset: auto 0 0; }
+  .dock button, .dock a[href^="mailto:"] { display: none; }
+  .dock .channels { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+  .dock a { flex: 1; }
+}
