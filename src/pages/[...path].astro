@@ -138,7 +138,7 @@ const certs = [
             [t("sobre", "about"), t("Sobre", "About")],
             [t("contato", "contact"), t("Contato", "Contact")],
           ].map(([id, title]) => (
-            <a href={base + "#" + id}>{title}</a>
+            <a href={(data ? base : "") + "#" + id}>{title}</a>
           ))}
           <a href="https://ai.melky.tech/">IA Tools</a>
         </div>
@@ -408,7 +408,7 @@ const certs = [
                   <a id="email" href={"mailto:" + email}>
                     {email}
                   </a>
-                  <button id="copy">{t("Copiar", "Copy")}</button>
+                  <button hidden id="copy">{t("Copiar", "Copy")}</button>
                 </div>
                 <span id="copy-status" role="status"></span>
                 <p>
@@ -416,44 +416,45 @@ const certs = [
                   <a href={github}>GitHub</a>
                 </p>
               </div>
-              <form
-                action={
-                  key ? "https://api.web3forms.com/submit" : "mailto:" + email
-                }
-                method="post"
-              >
-                <input type="hidden" name="access_key" value={key || ""} />
-                <input hidden type="checkbox" name="botcheck" />
-                <div class="reference" hidden data-catalog={JSON.stringify(catalog)}>
-                  <span></span>
-                  <button type="button">{t("Remover projeto", "Remove project")}</button>
-                </div>
-                <label>
-                  {t("Nome", "Name")}
-                  <input name="name" autocomplete="name" required />
-                </label>
-                <label>
-                  E-mail
-                  <input
-                    type="email"
-                    name="email"
-                    autocomplete="email"
-                    required
-                  />
-                </label>
-                <label>
-                  {t("Mensagem", "Message")}
-                  <textarea name="message" required></textarea>
-                </label>
-                <button class="cta" type="submit">
-                  {key
-                    ? t("Enviar mensagem", "Send message")
-                    : t("Abrir no e-mail", "Open in email app")}
-                </button>
-                <output aria-live="polite"></output>
-                <button hidden type="button" id="copy-message">{t("Copiar mensagem", "Copy message")}</button>
-                <span role="status" id="message-status"></span>
-              </form>
+              <div>
+                <form
+                  hidden={!key}
+                  action={key ? "https://api.web3forms.com/submit" : undefined}
+                  method="post"
+                >
+                  <input type="hidden" name="access_key" value={key || ""} />
+                  <input hidden type="checkbox" name="botcheck" />
+                  <div class="reference" hidden data-catalog={JSON.stringify(catalog)}>
+                    <span></span>
+                    <button type="button">{t("Remover projeto", "Remove project")}</button>
+                  </div>
+                  <label>
+                    {t("Nome", "Name")}
+                    <input name="name" autocomplete="name" required />
+                  </label>
+                  <label>
+                    E-mail
+                    <input
+                      type="email"
+                      name="email"
+                      autocomplete="email"
+                      required
+                    />
+                  </label>
+                  <label>
+                    {t("Mensagem", "Message")}
+                    <textarea name="message" required></textarea>
+                  </label>
+                  <button class="cta" type="submit">
+                    {key
+                      ? t("Enviar mensagem", "Send message")
+                      : t("Abrir no e-mail", "Open in email app")}
+                  </button>
+                  <button hidden type="button" id="copy-message">{t("Copiar mensagem", "Copy message")}</button>
+                  <span role="status" id="message-status"></span>
+                </form>
+                <output id="contact-status" aria-live="polite"></output>
+              </div>
             </div>
           </section>
         </>

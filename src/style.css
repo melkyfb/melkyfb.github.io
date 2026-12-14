@@ -419,7 +419,7 @@ section .blue,
   flex-wrap: wrap;
   gap: 12px;
 }
-#email, #copy, #copy-message:not([hidden]), form output a {
+#email, #copy:not([hidden]), #copy-message:not([hidden]), #contact-status a {
   display: inline-flex;
   align-items: center;
   min-height: 44px;

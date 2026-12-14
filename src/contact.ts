@@ -7,7 +7,7 @@ export function initContact(form: HTMLFormElement): void {
   const message = form.querySelector("textarea")!;
   const submit = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
   const copyMessage = form.querySelector<HTMLButtonElement>("#copy-message")!;
-  const status = form.querySelector("output")!;
+  const status = document.querySelector<HTMLOutputElement>("#contact-status")!;
 
   async function copy(target: HTMLAnchorElement | HTMLTextAreaElement, feedback: Element) {
     feedback.textContent = "";
@@ -23,8 +23,10 @@ export function initContact(form: HTMLFormElement): void {
       feedback.textContent = pt ? "Copie o texto selecionado." : "Copy the selected text.";
     }
   }
-  document.querySelector("#copy")!.addEventListener("click", () =>
+  const copyEmail = document.querySelector<HTMLButtonElement>("#copy")!;
+  copyEmail.addEventListener("click", () =>
     copy(email, document.querySelector("#copy-status")!));
+  copyEmail.hidden = false;
   copyMessage.onclick = () => copy(message, form.querySelector("#message-status")!);
 
   const fields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("[required]"));
@@ -90,4 +92,5 @@ export function initContact(form: HTMLFormElement): void {
       form.removeAttribute("aria-busy");
     }
   };
+  form.hidden = false;
 }

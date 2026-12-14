@@ -72,3 +72,19 @@ test("troca de idioma, falha e sucesso", async ({ page }) => {
   await expect(page).toHaveURL("/en/#contact");
   await expect(page.locator("[name=project]")).toHaveCount(0);
 });
+
+test("navegar entre seções preserva o rascunho e a referência", async ({ page }) => {
+  const address = "/pt/?project=dinoworld";
+  await page.goto(address + "#contato");
+  await page.fill("[name=name]", "Teste");
+  await page.fill("[name=email]", "test@example.org");
+  await page.fill("textarea", "Minha dúvida");
+  for (const id of ["projetos", "contato"]) {
+    await page.click('nav a[href$="#' + id + '"]');
+    await expect(page).toHaveURL(address + "#" + id);
+  }
+  await expect(page.locator("[name=name]")).toHaveValue("Teste");
+  await expect(page.locator("[name=email]")).toHaveValue("test@example.org");
+  await expect(page.locator("textarea")).toHaveValue("Minha dúvida");
+  await expect(page.locator("[name=project]")).toHaveValue("dinoworld");
+});

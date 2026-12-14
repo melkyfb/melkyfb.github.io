@@ -39,7 +39,7 @@ for (const colorScheme of ["light", "dark"] as const)
         await page.clock.install();
         const form = page.locator("form");
         const submit = form.locator("button.cta");
-        const status = form.locator("output");
+        const status = page.locator("form + output");
         for (const mode of ["500", "invalid", "false", "network", "timeout", "success"]) {
           const count = posts.length + 1;
           await submit.click();
@@ -84,10 +84,33 @@ for (const colorScheme of ["light", "dark"] as const)
         expect(await page.evaluate(()=>getSelection()?.toString())).toBe(mail.slice(7));
         await page.click("form .cta");
         await expect(page.locator("body")).toHaveAttribute("data-mail",mail);
-        await expect(page.locator("form output")).not.toHaveText(/Mensagem enviada|Message sent/);
+        await expect(page.locator("output")).not.toHaveText(/Mensagem enviada|Message sent/);
         await page.click("#copy-message");
         await expect(page.locator("textarea")).toHaveValue("Teste local");
         expect(posts).toHaveLength(0);
       });
     });
   }
+
+test.describe("sem JavaScript", () => {
+  test.use({ javaScriptEnabled: false });
+  for (const [lang, section] of [["pt", "contato"], ["en", "contact"]]) {
+    test(lang + " contato nativo", async ({ page }) => {
+      await page.route("**/*", route => route.request().method() === "POST"
+        ? route.abort() : route.continue());
+      await page.goto("/" + lang + "/#" + section);
+      await expect(page.locator("#email")).toBeVisible();
+      await expect(page.locator("#email")).toHaveAttribute("href", "mailto:" + section + "@melky.tech");
+      await expect(page.locator("#copy")).toBeHidden();
+      const form = page.locator("form");
+      if (await form.locator("[name=access_key]").inputValue()) {
+        await expect(form).toBeVisible();
+        await expect(form).toHaveAttribute("method", "post");
+        await expect(form).toHaveAttribute("action", "https://api.web3forms.com/submit");
+      } else {
+        await expect(form).toBeHidden();
+        expect(await form.getAttribute("action")).toBeNull();
+      }
+    });
+  }
+});
