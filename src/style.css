@@ -1038,6 +1038,12 @@ footer a {
   padding: 10px;
 }
 @media (width > 960px) {
+  /* Keep the expanded panel on the opposite side of the price list. */
+  .dock.at-prices {
+    left: max(5px, 2.75vw - 22px);
+    right: auto;
+  }
+  .dock.at-prices .channels { left: 0; right: auto; }
   .dock button[aria-expanded=false] + .channels { display: none; }
   .dock .channels {
     position: absolute;

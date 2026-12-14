@@ -58,9 +58,11 @@ export function initContactLinks(): void {
   const end = document.querySelector("#contato, #contact, footer")!;
   const rates = document.querySelector("#prices .price")?.parentElement;
   function visibility() {
+    const atPrices = !!rates && rates.getBoundingClientRect().top <= innerHeight;
+    dock.classList.toggle("at-prices", atPrices);
     dock.hidden = intro.getBoundingClientRect().bottom > 0 ||
       end.getBoundingClientRect().top <= innerHeight ||
-      (mobile.matches && !!rates && rates.getBoundingClientRect().top <= innerHeight) ||
+      (mobile.matches && atPrices) ||
       !!document.querySelector("dialog[open]");
     if (dock.hidden) close();
     else update();

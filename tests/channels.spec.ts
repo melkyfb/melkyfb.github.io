@@ -99,6 +99,16 @@ test("preços e alvos", async ({ page }) => {
   const button = (await dock.getByRole("button").boundingBox())!;
   expect(button.width).toBeGreaterThanOrEqual(44);
   expect(button.height).toBeGreaterThanOrEqual(44);
-  const price = (await page.locator(".price").first().boundingBox())!;
-  expect(price.x + price.width).toBeLessThan(button.x);
+  await dock.getByRole("button").press("Enter");
+  const panel = dock.locator(".channels");
+  await expect(panel).toBeVisible();
+  const expanded = (await panel.boundingBox())!;
+  for (const row of await page.locator(".price").all()) {
+    const price = (await row.boundingBox())!;
+    for (const box of [button, expanded]) {
+      expect(box.x + box.width <= price.x || box.x >= price.x + price.width ||
+        box.y + box.height <= price.y || box.y >= price.y + price.height,
+        "Sobreposição com " + await row.innerText()).toBeTruthy();
+    }
+  }
 });
