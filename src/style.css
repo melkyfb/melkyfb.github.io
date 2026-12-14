@@ -193,7 +193,9 @@ h1 {
 section .cta,
 .cta:hover,
 #map {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   background: #073fea;
   color: white;
   border-radius: 50px;
@@ -795,6 +797,7 @@ article h1 { overflow-wrap: anywhere; }
 .case-contact a:focus-visible { outline-color: white; }
 .case-contact a:hover, .reference button:hover { text-decoration: underline; }
 .reference:not([hidden]) {
+  margin-bottom: 12px;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -804,4 +807,16 @@ article h1 { overflow-wrap: anywhere; }
 .reference button {
   border: 1px solid currentColor;
   color: var(--link);
+}
+
+.intro a:last-child,
+.projects + a,
+details > a,
+.row a,
+#copy-status + p a,
+article > a:first-child,
+footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
