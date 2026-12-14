@@ -1,29 +1,37 @@
 {
-  "name": "agyworkspace",
-  "private": true,
-  "version": "0.0.0",
-  "type": "module",
+  "name": "melkyfb.github.io",
+  "version": "1.0.0",
+  "description": "Melky.tech",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "lint": "oxlint",
-    "preview": "vite preview"
+    "build": "node sync.mjs && astro build",
+    "dev": "node sync.mjs && astro dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/melkyfb/melkyfb.github.io.git"
+  },
+  "keywords": [],
+  "author": "",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/melkyfb/melkyfb.github.io/issues"
   },
   "dependencies": {
-    "@tailwindcss/vite": "^4.3.1",
-    "framer-motion": "^12.40.0",
-    "lucide-react": "^1.21.0",
-    "react": "^19.2.7",
-    "react-dom": "^19.2.7",
-    "tailwindcss": "^4.3.1"
+    "@astrojs/mdx": "^8.2.0",
+    "@astrojs/react": "^7.1.10",
+    "@fontsource-variable/instrument-sans": "^5.3.1",
+    "@fontsource-variable/manrope": "^5.3.2",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.1",
+    "gsap": "^3.15.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "three": "^0.187.0",
+    "typescript": "^7.0.2"
   },
-  "devDependencies": {
-    "@types/node": "^24.13.2",
-    "@types/react": "^19.2.17",
-    "@types/react-dom": "^19.2.3",
-    "@vitejs/plugin-react": "^6.0.2",
-    "oxlint": "^1.69.0",
-    "typescript": "~6.0.2",
-    "vite": "^8.1.0"
-  }
+  "private": true
 }

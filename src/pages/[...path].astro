@@ -1,0 +1,448 @@
+---
+import "@fontsource-variable/manrope/index.css";
+import "@fontsource-variable/instrument-sans/index.css";
+import "../style.css";
+import repos from "../repos.json";
+import Stack from "../Stack";
+export function getStaticPaths() {
+  const all = import.meta.glob("../projects/*/*.mdx", { eager: true });
+  return ["pt", "en"].flatMap((lang) => {
+    const list = Object.entries(all)
+      .filter(([k]) => k.includes("/" + lang + "/"))
+      .map(([, v]) => v)
+      .sort((a, b) => a.frontmatter.order - b.frontmatter.order);
+    return [null, ...list].map((item) => ({
+      params: {
+        path:
+          lang +
+          (item
+            ? (lang === "pt" ? "/projetos/" : "/projects/") +
+              item.frontmatter.slug
+            : ""),
+      },
+      props: { lang, list, item },
+    }));
+  });
+}
+const { lang, list, item } = Astro.props;
+const pt = lang === "pt",
+  t = (a, b) => (pt ? a : b);
+const base = "/" + lang + "/",
+  path = t("projetos", "projects");
+const data = item?.frontmatter,
+  Content = item?.Content,
+  meta = repos[data?.slug];
+const url = (l) =>
+  "/" +
+  l +
+  "/" +
+  (data ? (l === "pt" ? "projetos/" : "projects/") + data.slug + "/" : "");
+const email = t("recrutadores", "recruiters") + "@melky.tech";
+const key = pt
+  ? import.meta.env.PUBLIC_FORM_PT
+  : import.meta.env.PUBLIC_FORM_EN;
+const role = t("Engenheiro Full Stack Sênior", "Senior Full Stack Engineer");
+const cv = "/references/Curriculum%20Vitae.pdf";
+const github = "https://github.com/melkyfb";
+const jobs = [
+  [
+    "Planerio",
+    "2019 – 2025",
+    t(
+      "Desenvolvi interfaces com React e TypeScript, evoluí serviços em Symfony e automatizei infraestrutura AWS com Terraform. Atuei por consultoria até 2022 e depois diretamente na empresa.",
+      "I built React and TypeScript interfaces, extended Symfony services and automated AWS infrastructure with Terraform. I joined directly in 2022 after working as a contractor.",
+    ),
+  ],
+  [
+    "InnoScripta",
+    "2019",
+    t(
+      "Integrei interfaces React e Redux a APIs REST e desenvolvi serviços com Laravel e MySQL.",
+      "I connected React and Redux interfaces to REST APIs and developed services with Laravel and MySQL.",
+    ),
+  ],
+  [
+    "IBM",
+    "2016 – 2019",
+    t(
+      "Como analista terceirizado, trabalhei em integrações Java e no processamento paralelo de XML.",
+      "As a contract analyst, I worked on Java integrations and parallel XML processing.",
+    ),
+  ],
+  [
+    "161 Soluções",
+    "2013 – 2016",
+    t(
+      "Criei aplicativos Android em Java e automatizei tarefas web com JavaScript.",
+      "I built Android apps with Java and automated web tasks using JavaScript.",
+    ),
+  ],
+];
+const certs = [
+  [
+    "AWS Certified Solutions Architect – Associate",
+    "7df0dc56-c572-49e4-a560-8bbdf3623069",
+    "0e284c3f-5164-4b21-8660-0d84737941bc/linkedin_thumb_image",
+    "07/2022",
+  ],
+  [
+    "AWS Certified Cloud Practitioner",
+    "0332c38f-6a07-4fed-979d-7d6fcaefb320",
+    "00634f82-b07f-4bbd-a6bb-53de397fc3a6/linkedin_thumb_image",
+    "06/2022",
+  ],
+  [
+    "IBM Agile Explorer",
+    "01ab904a-2a7a-4343-956a-be240da9489c",
+    "a972f054-be07-4845-85c7-95c8d11852f5/linkedin_thumb_IBM-Agile-Explorer",
+    "01/2019",
+  ],
+];
+---
+
+<html lang={t("pt-BR", "en")}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{data?.name||'Melky Fernandes'} | {role} | Melky.tech</title>
+    <meta
+      name="description"
+      content={data?.summary || role + " · React, Java, AWS · Goiânia, Brasil"}
+    />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    {["pt", "en"].map((l) => (
+      <link rel="alternate" hreflang={l} href={new URL(url(l), Astro.site)} />
+    ))}
+  </head>
+  <body id="top">
+    <header>
+      <nav>
+        <a class="logo" href={base}>
+          Melky.tech
+        </a>
+        <div class="links">
+          {[
+            [path, t("Projetos", "Projects")],
+            [t("experiencia", "experience"), t("Experiência", "Experience")],
+            [t("sobre", "about"), t("Sobre", "About")],
+            [t("contato", "contact"), t("Contato", "Contact")],
+          ].map(([id, title]) => (
+            <a href={base + "#" + id}>{title}</a>
+          ))}
+        </div>
+        <div>
+          <a class:list={{ active: pt }} href={url("pt")}>
+            PT
+          </a>{" "}
+          /{" "}
+          <a class:list={{ active: !pt }} href={url("en")}>
+            EN
+          </a>
+        </div>
+      </nav>
+    </header>
+    <main>
+      {data ? (
+        <article>
+          <a href={base + "#" + path}>‹ {t("Projetos", "Projects")}</a>
+          <h1>{data.name}</h1>
+          <p>{data.tech}</p>
+          <h2>{data.summary}</h2>
+          <Content />
+          {meta && (
+            <p>
+              {[
+                meta.language,
+                "★ " + meta.stars,
+                meta.forks + " forks",
+                meta.license,
+                meta.date,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          )}
+          <a class="cta" href={github + "/" + data.slug}>
+            GitHub
+          </a>
+        </article>
+      ) : (
+        <>
+          <div class="hero">
+            <div class="intro">
+              <h1>
+                Melky
+                <br />
+                Fernandes
+              </h1>
+              <p>{role}</p>
+              <a class="cta" href={"#" + path}>
+                {t("Ver projetos", "View projects")}
+              </a>
+              <a href={cv}>{t("Currículo", "Résumé")}</a>
+            </div>
+            <img src="/melky.webp" alt="Melky Fernandes" fetchpriority="high" />
+          </div>
+          <section id={path}>
+            <h2>{t("Projetos selecionados", "Selected projects")}</h2>
+            <div class="projects">
+              {list.map(({ frontmatter: f }, i) => (
+                <a class="project" href={base + path + "/" + f.slug + "/"}>
+                  {i < 3 && (
+                    <div class={"art a" + i} aria-hidden="true">
+                      {i === 0 ? (
+                        <div class="panel">
+                          <b>Fleet / MQTT</b>
+                          <svg viewBox="0 0 700 150">
+                            {[0, 1, 2].map((n) => (
+                              <polyline
+                                fill="none"
+                                stroke={["#61e5ff", "#778dff", "#c9efff"][n]}
+                                stroke-width="3"
+                                points={Array.from(
+                                  { length: 141 },
+                                  (_, j) =>
+                                    j * 5 +
+                                    "," +
+                                    (72 +
+                                      n * 15 +
+                                      Math.cos(j * 0.22 + n) * 23 +
+                                      Math.sin(j * 0.65) * 12 -
+                                      (j % 31 === 0 ? 32 : 0)),
+                                ).join(" ")}
+                              />
+                            ))}
+                          </svg>
+                          <small>
+                            AWS IoT Core　 ›　 SQS　 ›　 Lambda　 ›　 DynamoDB
+                          </small>
+                        </div>
+                      ) : i === 1 ? (
+                        <svg viewBox="0 0 400 230">
+                          {Array.from({ length: 28 }, (_, n) => (
+                            <polyline
+                              stroke="#71ffdb"
+                              stroke-width=".8"
+                              fill="#063839"
+                              points={
+                                Array.from(
+                                  { length: 51 },
+                                  (_, j) =>
+                                    j * 8 +
+                                    "," +
+                                    (82 +
+                                      n * 5 +
+                                      Math.sin(j * 0.16 + n * 0.11) * 45 +
+                                      Math.cos(j * 0.38 - n * 0.15) * 19),
+                                ).join(" ") + " 400,260 0,260"
+                              }
+                            />
+                          ))}
+                        </svg>
+                      ) : (
+                        <div class="cloud">
+                          ECS <br />
+                          Fargate
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  <div>
+                    <h3>{f.name}</h3>
+                    <p>{f.summary}</p>
+                    <small>{f.tech}</small>
+                    <strong>
+                      {t("Ler estudo de caso", "Read case study")}
+                    </strong>
+                  </div>
+                </a>
+              ))}
+            </div>
+            <a href={github}>{t("Explorar meu GitHub", "Explore my GitHub")}</a>
+          </section>
+          <section id={t("competencias", "skills")}>
+            <h2>
+              {t(
+                "Da interface à infraestrutura",
+                "From interface to infrastructure",
+              )}
+            </h2>
+            <Stack pt={pt} client:visible={{ rootMargin: "600px" }} />
+          </section>
+          <section id={t("experiencia", "experience")}>
+            <h2>{t("Experiência profissional", "Experience")}</h2>
+            {jobs.map(([name, period, desc], i) => (
+              <details>
+                <summary>
+                  {name}
+                  <small>{period}</small>
+                </summary>
+                <p>{desc}</p>
+                {!i && (
+                  <a href="/references/Planerio_Reference_Letter.pdf">
+                    {t("Carta de recomendação", "Reference letter")}
+                  </a>
+                )}
+              </details>
+            ))}
+            <a class="cta" href={cv}>
+              {t("Baixar currículo", "Download résumé")}
+            </a>
+          </section>
+
+          <section id={t("sobre", "about")}>
+            <h2>{t("Sobre mim", "About me")}</h2>
+            <div class="duo">
+              <div class="city">
+                <h3>Melky Fernandes</h3>
+                {role}
+                <button id="map" aria-pressed="false">
+                  Goiânia, GO · {t("Ver mapa", "View map")}
+                </button>
+              </div>
+              <div>
+                <div class="box">
+                  {[
+                    [
+                      t("Minha trajetória", "My journey"),
+                      t(
+                        "Comecei em 2013 desenvolvendo aplicativos Android. Na IBM, trabalhei com integrações em Java. Na Planerio, passei a desenvolver interfaces em React e a automatizar a infraestrutura na AWS.",
+                        "I started building Android apps in 2013. At IBM I worked on Java integrations. At Planerio I built React interfaces and automated AWS infrastructure.",
+                      ),
+                    ],
+                    [
+                      t("Idiomas", "Languages"),
+                      t(
+                        "Português nativo, inglês B2 e alemão A2.",
+                        "Native Portuguese, English B2 and German A2.",
+                      ),
+                    ],
+                    [
+                      t("Princípios de engenharia", "Engineering principles"),
+                      t(
+                        "Prefiro soluções simples, entregas pequenas e infraestrutura versionada.",
+                        "I favor simple solutions, small releases and versioned infrastructure.",
+                      ),
+                    ],
+                  ].map(([label, text], i) => (
+                    <details open={!i}>
+                      <summary>{label}</summary>
+                      <p>{text}</p>
+                    </details>
+                  ))}
+                </div>
+                <a class="blue" href={t("#contato", "#contact")}>
+                  <h3>
+                    {t("Aberto a novas colaborações", "Open to collaborations")}
+                  </h3>
+                  {t(
+                    "Projetos remotos e freelance, no Brasil e no exterior.",
+                    "Remote and freelance projects in Brazil and abroad.",
+                  )}
+                </a>
+              </div>
+            </div>
+          </section>
+          <section id={t("formacao", "education")}>
+            <h2>
+              {t("Formação e certificações", "Education and credentials")}
+            </h2>
+            <div class="badges">
+              {certs.map(([name, id, img, date]) => (
+                <a href={"https://www.credly.com/badges/" + id}>
+                  <img
+                    loading="lazy"
+                    width="125"
+                    height="125"
+                    alt=""
+                    src={"https://images.credly.com/images/" + img + ".png"}
+                  />
+                  {name}
+                  <small>Credly · {date}</small>
+                </a>
+              ))}
+            </div>
+            <h3>{t("Formação acadêmica", "Education")}</h3>
+            <p>
+              {t(
+                "Especialização em Ciência de Dados",
+                "Postgraduate studies in Data Science",
+              )}{" "}
+              · Pitágoras, 2022
+            </p>
+            <p>
+              {t(
+                "Análise e Desenvolvimento de Sistemas",
+                "Systems Analysis and Development",
+              )}{" "}
+              · Pitágoras, 2020
+            </p>
+          </section>
+          <section id={t("contato", "contact")}>
+            <h2>{t("Vamos conversar?", "Let’s talk")}</h2>
+            <div class="duo">
+              <div>
+                <p>
+                  {t(
+                    "Sempre aberto a boas conversas, projetos interessantes e novas colaborações, no Brasil e no exterior.",
+                    "Always open to meaningful conversations, interesting projects, and new collaborations in Brazil and beyond.",
+                  )}
+                </p>
+                <p>
+                  Goiânia, GO · <time></time>
+                </p>
+                <a id="email" href={"mailto:" + email}>
+                  {email}
+                </a>{" "}
+                <button id="copy">{t("Copiar", "Copy")}</button>
+                <p>
+                  <a href="https://www.linkedin.com/in/devsalem/">LinkedIn</a>　
+                  <a href={github}>GitHub</a>
+                </p>
+              </div>
+              <form
+                action={
+                  key ? "https://api.web3forms.com/submit" : "mailto:" + email
+                }
+                method="post"
+              >
+                <input type="hidden" name="access_key" value={key || ""} />
+                <input hidden type="checkbox" name="botcheck" />
+                <label>
+                  {t("Nome", "Name")}
+                  <input name="name" autocomplete="name" required />
+                </label>
+                <label>
+                  E-mail
+                  <input
+                    type="email"
+                    name="email"
+                    autocomplete="email"
+                    required
+                  />
+                </label>
+                <label>
+                  {t("Mensagem", "Message")}
+                  <textarea name="message" required></textarea>
+                </label>
+                <button class="cta">
+                  {key
+                    ? t("Enviar mensagem", "Send message")
+                    : t("Abrir no e-mail", "Open in email app")}
+                </button>
+                <output aria-live="polite"></output>
+              </form>
+            </div>
+          </section>
+        </>
+      )}
+    </main>
+    <footer>
+      <b>Melky.tech</b> © {new Date().getFullYear()}{" "}
+      <a href="#top">{t("Voltar ao topo", "Back to top")} ↑</a>
+    </footer>
+    <script>
+      import "../ui";
+    </script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+---
+name: Robot Fleet Telemetry
+slug: robot-fleet-telemetry
+tech: AWS IoT Core · Terraform · TypeScript
+summary: How can a fleet stay in sync across connection drops?
+order: 1
+---
+
+## Solution
+
+Robots send telemetry over MQTT. SQS separates ingestion from processing. A Lambda function validates messages before writing to DynamoDB.
+
+## Engineering decision
+
+Idempotent writes prevent duplicate records. Device Shadow holds the desired state until a robot reconnects.

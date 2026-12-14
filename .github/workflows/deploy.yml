@@ -22,24 +22,21 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 11 
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 24
-          cache: pnpm
+          cache: npm
 
       - name: Install dependencies
-        run: pnpm ci
+        run: npm ci
 
       - name: Build
-        run: pnpm build
+        run: npm run build
         env:
-          VITE_WEB3FORMS_KEY: ${{ secrets.VITE_WEB3FORMS_KEY }}
+          PUBLIC_FORM_PT: ${{ secrets.VITE_WEB3FORMS_KEY }}
+          PUBLIC_FORM_EN: ${{ secrets.WEB3FORMS_EN || secrets.VITE_WEB3FORMS_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
