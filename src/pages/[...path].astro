@@ -37,7 +37,7 @@ const url = (l) =>
   l +
   "/" +
   (data ? (l === "pt" ? "projetos/" : "projects/") + data.slug + "/" : "");
-const email = t("recrutadores", "recruiters") + "@melky.tech";
+const email = t("contato", "contact") + "@melky.tech";
 const key = pt
   ? import.meta.env.PUBLIC_FORM_PT
   : import.meta.env.PUBLIC_FORM_EN;
@@ -81,21 +81,21 @@ const jobs = [
 const certs = [
   [
     "AWS Certified Solutions Architect – Associate",
-    "7df0dc56-c572-49e4-a560-8bbdf3623069",
-    "0e284c3f-5164-4b21-8660-0d84737941bc/linkedin_thumb_image",
-    "07/2022",
+    "https://www.credly.com/badges/7df0dc56-c572-49e4-a560-8bbdf3623069",
+    "https://images.credly.com/images/0e284c3f-5164-4b21-8660-0d84737941bc/linkedin_thumb_image.png",
+    "Credly · 07/2022",
   ],
   [
     "AWS Certified Cloud Practitioner",
-    "0332c38f-6a07-4fed-979d-7d6fcaefb320",
-    "00634f82-b07f-4bbd-a6bb-53de397fc3a6/linkedin_thumb_image",
-    "06/2022",
+    "https://www.credly.com/badges/0332c38f-6a07-4fed-979d-7d6fcaefb320",
+    "https://images.credly.com/images/00634f82-b07f-4bbd-a6bb-53de397fc3a6/linkedin_thumb_image.png",
+    "Credly · 06/2022",
   ],
   [
-    "IBM Agile Explorer",
-    "01ab904a-2a7a-4343-956a-be240da9489c",
-    "a972f054-be07-4845-85c7-95c8d11852f5/linkedin_thumb_IBM-Agile-Explorer",
-    "01/2019",
+    "CompTIA Security+",
+    "https://www.credly.com/org/comptia/badge/comptia-security",
+    "https://images.credly.com/images/d3cb5ac3-8bd2-471a-a27c-f447bf16da47/blob",
+    "CompTIA · 07/2026 – 07/2029",
   ],
 ];
 ---
@@ -129,6 +129,7 @@ const certs = [
           ].map(([id, title]) => (
             <a href={base + "#" + id}>{title}</a>
           ))}
+          <a href="https://ai.melky.tech/">IA Tools</a>
         </div>
         <div>
           <a class:list={{ active: pt }} href={url("pt")}>
@@ -348,17 +349,17 @@ const certs = [
               {t("Formação e certificações", "Education and credentials")}
             </h2>
             <div class="badges">
-              {certs.map(([name, id, img, date]) => (
-                <a href={"https://www.credly.com/badges/" + id}>
+              {certs.map(([name, href, img, date]) => (
+                <a href={href}>
                   <img
                     loading="lazy"
                     width="125"
                     height="125"
                     alt=""
-                    src={"https://images.credly.com/images/" + img + ".png"}
+                    src={img}
                   />
                   {name}
-                  <small>Credly · {date}</small>
+                  <small>{date}</small>
                 </a>
               ))}
             </div>
