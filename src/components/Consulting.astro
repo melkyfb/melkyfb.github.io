@@ -1,0 +1,21 @@
+---
+import Booking from "./Booking.astro";
+import Offer from "./Offer.astro";
+import { services } from "../services";
+interface Props { pt: boolean }
+const { pt } = Astro.props;
+const cloud = services[0][pt ? "pt" : "en"];
+---
+<div class="hero">
+  <div class="intro">
+    <h1>{cloud.question}</h1>
+    <p>{cloud.approach}</p>
+    <a data-booking class="cta" href="https://calendar.app.google/fiTs7RYDPfx2Pt249" target="_blank" rel="noopener">
+      {pt ? "Agendar conversa gratuita de 15 min" : "Book a free 15-minute call"}
+    </a>
+    <a href="#services">{pt ? "Ver serviços" : "View services"}</a>
+    <Offer pt={pt} href="#prices" />
+  </div>
+  <img src="/melky.webp" alt="Melky Fernandes" fetchpriority="high" />
+</div>
+<Booking pt={pt} />

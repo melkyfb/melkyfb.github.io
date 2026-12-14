@@ -48,6 +48,7 @@ test("mesmo caso nos dois idiomas", async ({ page }) => {
 test("armazenamento bloqueado permite ficar ou descartar", async ({ page }) => {
   await page.goto("/pt/#contato");
   await page.fill("textarea", "Teste");
+  const slug = await page.locator(".intro").getAttribute("data-service-hint");
   await page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error(); }; });
   page.once("dialog", dialog => dialog.dismiss());
   await page.click("a[hreflang=en]");
@@ -55,7 +56,7 @@ test("armazenamento bloqueado permite ficar ou descartar", async ({ page }) => {
   await expect(page.locator("textarea")).toHaveValue("Teste");
   page.once("dialog", dialog => dialog.accept());
   await page.click("a[hreflang=en]");
-  await expect(page).toHaveURL(/\/en\/#contact$/);
+  await expect(page).toHaveURL("/en/?service=" + slug + "#contact");
   await expect(page.locator("textarea")).toHaveValue("");
 });
 

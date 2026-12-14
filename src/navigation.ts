@@ -4,7 +4,7 @@ export function initNavigation(): void {
   const panel = header.querySelector<HTMLDialogElement>("#panel")!;
   const links = header.querySelector(".links")!;
   const languages = header.querySelector(".languages")!;
-  const mobile = matchMedia("(max-width: 760px)");
+  const mobile = matchMedia("(max-width: 960px)");
 
   new ResizeObserver(() => {
     document.documentElement.style.scrollPaddingTop = header.offsetHeight + 12 + "px";

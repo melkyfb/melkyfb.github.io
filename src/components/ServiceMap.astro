@@ -1,0 +1,40 @@
+---
+import { services } from "../services";
+interface Props { pt: boolean }
+const { pt } = Astro.props;
+const lang = pt ? "pt" : "en";
+function connector(i: number) {
+  const y = 50 + 100 * (i % 4);
+  const x = i % 4 === 0 || i % 4 === 3 ? 211 : 235;
+  return `M100 ${y} H${x-12} Q${x} ${y} ${x} ${y+(y<200?12:-12)} V${y<200?188:212} Q${x} 200 ${x+12} 200 H300`;
+}
+---
+<section id="services">
+  <h2>{pt ? "Onde seu negócio trava?" : "What’s holding your business back?"}</h2>
+  <p>{pt ? "Escolha uma área para ver como eu abordaria o problema." : "Choose an area to see how I would approach the problem."}</p>
+  <div class="service-grid">
+    <div hidden class="network" role="group" aria-label={pt ? "Áreas de consultoria" : "Consulting areas"}>
+      <svg viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true">
+        {services.map(({ slug }, i) => (
+          <path data-path={slug} transform={i < 4 ? undefined : "translate(600 0) scale(-1 1)"} d={connector(i)} />
+        ))}
+      </svg>
+      <span class="hub" aria-hidden="true">M.</span>
+      {services.map((s, i) => (
+        <button style={{ left: i < 4 ? "16%" : "84%", top: (12.5 + 25 * (i % 4)) + "%" }}
+          data-service={s.slug} aria-controls="answer">{s[lang].short}</button>
+      ))}
+    </div>
+    <div id="answer" aria-live="polite" aria-atomic="true">
+      {services.map(s => (
+        <div data-answer={s.slug}>
+          <span class="subject">{s[lang].label}</span>
+          <h3>{s[lang].question}</h3>
+          <p>{s[lang].approach}</p>
+          <a class="cta" data-topic={s.slug} href={pt ? "#contato" : "#contact"}>{pt ? "Falar sobre isso" : "Discuss this"}</a>
+          <a href="#prices">{pt ? "Ver preços" : "See prices"}</a>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,10 +1,18 @@
+import { initBooking } from "./booking";
+import { initContactLinks } from "./contact-links";
+import { initPricing } from "./pricing";
+import { initServices } from "./service-map";
 import { initLanguage } from "./language";
 import { initContact } from "./contact";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { initNavigation } from "./navigation";
 initNavigation();
-initLanguage(document.querySelector('form'));
+const form = document.querySelector("form");
+initLanguage(form);
+initServices();
+initPricing();
+initBooking();
 const pt = document.documentElement.lang.startsWith("pt");
 const header = document.querySelector("header")!;
 function pin() {
@@ -26,17 +34,21 @@ if (document.querySelector(".hero")) {
       },
     });
   }
-  const time = document.querySelector("time")!;
-  function tick() {
+}
+const time = document.querySelector("time");
+if (time) {
+  const tick = () => {
     time.textContent = new Date().toLocaleTimeString(pt ? "pt-BR" : "en-GB", {
       hour: "2-digit",
       minute: "2-digit",
       timeZone: "America/Sao_Paulo",
     });
-  }
+  };
   tick();
   setInterval(tick, 30000);
-  const map = document.querySelector<HTMLButtonElement>("#map")!;
+}
+const map = document.querySelector<HTMLButtonElement>("#map");
+if (map) {
   const initial = map.innerText;
   map.onclick = () => {
     const city = map.parentElement!;
@@ -52,5 +64,6 @@ if (document.querySelector(".hero")) {
     map.setAttribute("aria-pressed", String(!frame));
     map.innerText = frame ? initial : pt ? "Voltar à foto" : "Back to photo";
   };
-  initContact(document.querySelector("form")!);
 }
+if (form) initContact(form);
+initContactLinks();

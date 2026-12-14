@@ -1,0 +1,17 @@
+---
+interface Props { pt: boolean }
+const { pt } = Astro.props;
+const title = pt ? "Conversa gratuita de 15 min" : "Free 15-minute call";
+---
+<dialog id="booking" aria-labelledby="booking-title">
+  <div>
+    <button type="button">{pt ? "Fechar" : "Close"}</button>
+    <h2 id="booking-title">{title}</h2>
+    <a href="https://calendar.app.google/fiTs7RYDPfx2Pt249" target="_blank" rel="noopener">
+      {pt ? "Abrir agenda em nova aba" : "Open calendar in a new tab"}
+    </a>
+  </div>
+  <template>
+    <iframe title={title} src="https://calendar.google.com/calendar/appointments/schedules/AcZssZ2mtlrjm16DTjfdYlhFc19gJssnNqNyK-NJemRKspedTTWsH3gHC_CMKGvOp1UgG46-cQLSYWfy?gv=true"></iframe>
+  </template>
+</dialog>

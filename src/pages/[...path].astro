@@ -6,6 +6,11 @@ import "@fontsource-variable/schibsted-grotesk/index.css";
 import "../style.css";
 import repos from "../repos.json";
 import CaseFlow from "../components/CaseFlow.astro";
+import ServiceMap from "../components/ServiceMap.astro";
+import Offer from "../components/Offer.astro";
+import Pricing from "../components/Pricing.astro";
+import Consulting from "../components/Consulting.astro";
+import ContactDock from "../components/ContactDock.astro";
 import Stack from "../Stack";
 export function getStaticPaths() {
   const all = import.meta.glob("../projects/*/*.mdx", { eager: true });
@@ -17,7 +22,7 @@ export function getStaticPaths() {
     const featured = list
       .filter((entry) => entry.frontmatter.featured !== false)
       .sort((a, b) => a.frontmatter.order - b.frontmatter.order);
-    return [null, ...list].map((item) => ({
+    const routes = [null, ...list].map((item) => ({
       params: {
         path:
           lang +
@@ -26,11 +31,16 @@ export function getStaticPaths() {
               item.frontmatter.slug
             : ""),
       },
-      props: { lang, catalog, list: featured, item },
+      props: { lang, catalog, list: featured, item, consulting: false },
     }));
+    routes.push({
+      params: { path: lang + (lang === "pt" ? "/consultoria" : "/consulting") },
+      props: { lang, catalog, list: featured, item: null, consulting: true },
+    });
+    return routes;
   });
 }
-const { lang, catalog, list, item } = Astro.props;
+const { lang, catalog, list, item, consulting } = Astro.props;
 const pt = lang === "pt",
   t = (a, b) => (pt ? a : b);
 const base = "/" + lang + "/",
@@ -38,7 +48,9 @@ const base = "/" + lang + "/",
 const data = item?.frontmatter,
   Content = item?.Content,
   meta = repos[data?.slug];
-const url = (l) =>
+const consultingUrl = (l: string) => l === "pt" ? "/pt/consultoria/" : "/en/consulting/";
+const consultingTitle = t("Consultoria", "Consulting");
+const url = (l: string) => consulting ? consultingUrl(l) :
   "/" +
   l +
   "/" +
@@ -114,7 +126,7 @@ const certs = [
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{data?.name||'Melky Fernandes'} | {role} | Melky.tech</title>
+    <title>{consulting ? consultingTitle : data?.name || "Melky Fernandes"} | {role} | Melky.tech</title>
     <meta
       name="description"
       content={data?.summary || pitch}
@@ -132,14 +144,15 @@ const certs = [
           Melky.tech
         </a>
         <div class="links">
+          <a href={consultingUrl(lang)} aria-current={consulting ? "page" : undefined}>{consultingTitle}</a>
           {[
             [path, t("Projetos", "Projects")],
             [t("experiencia", "experience"), t("Experiência", "Experience")],
             [t("sobre", "about"), t("Sobre", "About")],
-            [t("contato", "contact"), t("Contato", "Contact")],
           ].map(([id, title]) => (
-            <a href={(data ? base : "") + "#" + id}>{title}</a>
+            <a href={(data || consulting ? base : "") + "#" + id}>{title}</a>
           ))}
+          <a href={(data ? base : "") + t("#contato", "#contact")}>{t("Contato", "Contact")}</a>
           <a href="https://ai.melky.tech/">IA Tools</a>
         </div>
         <div class="languages">
@@ -157,6 +170,7 @@ const certs = [
         </dialog>
       </nav>
     </header>
+    <ContactDock pt={pt} project={data?.name} />
     <main id="main" tabindex="-1">
       {data ? (
         <article>
@@ -189,10 +203,12 @@ const certs = [
             <a href={base + "?project=" + encodeURIComponent(data.slug) + t("#contato", "#contact")}>
               {t("Conversar sobre um projeto parecido", "Discuss a similar project")}
             </a>
+            <a href={consultingUrl(lang)}>{consultingTitle}</a>
           </div>
         </article>
       ) : (
         <>
+          {consulting ? <Consulting pt={pt} /> : (
           <div class="hero">
             <div class="intro">
               <h1>{t("Qual problema da sua empresa podemos resolver com software?", "What problem can we solve for your business with software?")}</h1>
@@ -201,9 +217,11 @@ const certs = [
                 {t("Conversar sobre meu projeto", "Discuss my project")}
               </a>
               <a href={"#" + path}>{t("Ver projetos", "View projects")}</a>
+              <Offer pt={pt} href={consultingUrl(lang) + "#prices"} />
             </div>
             <img src="/melky.webp" alt="Melky Fernandes" fetchpriority="high" />
           </div>
+          )}
           <section class="credentials" id={t("certificacoes", "certifications")}>
             <h2>{t("Certificações", "Certifications")}</h2>
             <div class="badges">
@@ -222,6 +240,8 @@ const certs = [
               ))}
             </div>
           </section>
+          {consulting && <><ServiceMap pt={pt} /><Pricing pt={pt} /></>}
+          {!consulting && (<>
           <section id={path}>
             <h2>{t("Problemas que resolvi", "Problems I’ve solved")}</h2>
             <div class="projects">
@@ -391,6 +411,7 @@ const certs = [
               · Pitágoras, 2020
             </p>
           </section>
+          </>)}
           <section id={t("contato", "contact")}>
             <h2>{t("Qual é o seu desafio?", "What’s your challenge?")}</h2>
             <div class="duo">
@@ -404,6 +425,7 @@ const certs = [
                 <p>
                   Goiânia, GO · <time></time>
                 </p>
+                <ContactDock pt={pt} inline />
                 <div class="email-actions">
                   <a id="email" href={"mailto:" + email}>
                     {email}

@@ -1,4 +1,42 @@
-# Validação do portfólio em 14 de dezembro de 2026
+# Validação da consultoria em 14 de dezembro de 2026
+
+## Cobertura
+
+O build Astro gerou 21 páginas. A verificação sem JavaScript percorreu 314 links internos nas 20 páginas localizadas, incluindo os 16 casos. Conferiu destinos, âncoras e PDFs, inclusive o currículo. Os testes das três credenciais conferem os endereços e os textos quando as imagens externas falham.
+
+A regressão cobre português e inglês, temas claro e escuro, larguras de 320, 390, 768, 1024 e 1440 px e movimento reduzido. Cada estado tem uma captura PNG em `test-results`, análise com axe, verificação de largura e medição de links, botões e controles de expansão visíveis (mínimo de 44 × 44 px).
+
+- 72 capturas do portfólio incluem abertura, erro de validação, caso Colabora e menu aberto até 960 px.
+- 88 capturas da consultoria incluem abertura, diagrama com cloud selecionada, preços, canais no contato e diálogo da agenda em 1024 e 1440 px. Nas larguras menores, o teste abre a alternativa simulada em outra aba.
+- A primeira execução apontou a barra flutuante fora de uma região de referência e duas regiões principais sem nomes distintos na simulação do calendário. A barra recebeu uma região nomeada e o documento simulado ganhou um nome para a região principal.
+
+## Interação e limitações
+
+- O menu foi verificado antes e depois da abertura, incluindo 960 e 961 px. Os testes comparam cada par de controles nos dois eixos. A abertura foi revista também em larguras de 961 a 1920 px.
+- Com zoom de 200% no Chrome, foram conferidos menu, acesso ao contato por teclado, foco e largura no início, na consultoria e no caso Robot Fleet Telemetry nos dois idiomas. O toque foi emulado a 390 px. Aparelho físico e leitor de tela continuam pendentes.
+- A suíte cobre referências e rascunhos, preços na virada e ao voltar à aba, alternativas sem JavaScript, WebGL2 com e sem movimento reduzido e navegação nas quatro camadas por teclado quando WebGL2 está indisponível.
+- Os testes simulam ou bloqueiam os envios e a agenda. O iframe só é solicitado após ativar a reserva no desktop e é removido ao fechar. Com o iframe bloqueado, o link alternativo permanece acessível. Escape fecha o diálogo nos controles da página. Dentro do iframe de outra origem, o Google recebe a tecla. Use Shift+Tab até o link alternativo e depois Escape. Não houve envio real ou reserva. A verificação automatizada não abrange o conteúdo real do Google nem certifica conformidade integral.
+
+## Desempenho local
+
+Medianas de três cargas frias por perfil e versão de `/pt/` em Chrome 158.0.8127.108. Servidor HTTP local sobre `dist`, contexto novo e cache desativado a cada carga, 40 ms de latência, 2 MB/s de download e 1 MB/s de upload. Janela de 3,6 s após DOMContentLoaded para LCP, soma dos deslocamentos sem interação recente (CLS) e soma de encodedDataLength.
+
+| Versão | Janela | CPU | LCP (ms) | CLS | Bytes iniciais |
+| --- | --- | --- | ---: | ---: | ---: |
+| 7ef44b8 | 390 × 844 | 2× mais lenta | 592 | 0,00102 | 971641 |
+| Consultoria | 390 × 844 | 2× mais lenta | 548 | 0,04923 | 940563 |
+| 7ef44b8 | 1440 × 900 | normal | 356 | 0,00227 | 971641 |
+| Consultoria | 1440 × 900 | normal | 344 | 0,00601 | 940563 |
+
+O peso inicial caiu 31.078 bytes nos dois perfis. O CLS aumentou, sobretudo em 390 px, e continuou abaixo de 0,1 nas medianas. O LCP variou entre cargas e os textos da abertura são sorteados. A amostra pequena limita conclusões sobre velocidade. Nas 12 cargas, Glass só foi solicitado após rolar até as competências, dentro dos 1,8 s seguintes.
+
+## Reprodução
+
+Com Node 24 e Chrome, execute `npm ci`, `npm run build` e `npx playwright test --workers=2` com `PW_CHANNEL=chrome` e a porta 4321 livre. A rodada local com prévia isolada na porta 4578 passou nos 122 testes em 4,8 minutos, sem violações nas 160 análises com axe.
+
+---
+
+# Histórico da validação do portfólio em 14 de dezembro de 2026
 
 ## Cobertura
 
