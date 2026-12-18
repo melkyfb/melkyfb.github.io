@@ -343,7 +343,7 @@ const certs = [
           </a>
           <div class="case-contact">
             <h2>{t("Tem um desafio parecido?", "Facing a similar challenge?")}</h2>
-            <a href={base + "?project=" + encodeURIComponent(data.slug) + t("#contato", "#contact")}>
+            <a href={base + t("#contato", "#contact")} data-project-link={data.slug}>
               {t("Conversar sobre um projeto parecido", "Discuss a similar project")}
             </a>
             <a href={consultingUrl(lang)}>{consultingTitle}</a>
