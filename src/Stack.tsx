@@ -26,7 +26,9 @@ export default function Stack({ pt }: { pt: boolean }) {
   const fallback = (
     <img
       loading="lazy"
-      src="/stack.png"
+      src="/stack.webp"
+      width="588"
+      height="688"
       alt=""
       onClick={(e) => {
         const bounds = e.currentTarget.getBoundingClientRect();

@@ -426,7 +426,7 @@ const certs = [
               <a href={"#" + path}>{t("Ver projetos", "View projects")}</a>
               <Offer pt={pt} href={consultingUrl(lang) + "#prices"} />
             </div>
-            <img src="/melky.webp" alt="Melky Fernandes" fetchpriority="high" />
+            <img src="/melky.webp" alt="Melky Fernandes" width="1200" height="1200" fetchpriority="high" />
           </div>
           )}
           <section class="credentials" id={t("certificacoes", "certifications")}>
@@ -435,7 +435,7 @@ const certs = [
               {certs.map(([name, href, img, label]) => (
                 <a href={href}>
                   <img
-                    loading="eager"
+                    loading="lazy"
                     width="125"
                     height="125"
                     alt=""
