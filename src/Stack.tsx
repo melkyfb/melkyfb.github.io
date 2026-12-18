@@ -17,7 +17,7 @@ export default function Stack({ pt }: { pt: boolean }) {
     return () => preference.removeEventListener("change", syncMotion);
   }, []);
   const layers = [
-    ["Frontend", "React · TypeScript · JavaScript", "melkyfb.github.io"],
+    ["Frontend", "React · TypeScript · JavaScript", "awesome-download-manager"],
     ["Backend", "Java · REST · Python", "colabora"],
     ["Cloud", "AWS · Terraform · Docker", "robot-fleet-telemetry"],
     ["DevOps", "Git · GitHub Actions · CDK", "hermes-cloud-infra"],
