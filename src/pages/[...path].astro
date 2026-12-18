@@ -72,6 +72,108 @@ const socialImageAlt = t(
   "Melky Fernandes, Engenheiro Full Stack Sênior",
   "Melky Fernandes, Senior Full Stack Engineer",
 );
+const personId = "https://melky.tech/#person";
+const websiteId = "https://melky.tech/#website";
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": personId,
+      name: "Melky Fernandes",
+      url: "https://melky.tech/pt/",
+      image: socialImage.href,
+      jobTitle: role,
+      description: pitch,
+      email: `mailto:${email}`,
+      address: {
+        "@type": "PostalAddress",
+        addressLocality: "Goiânia",
+        addressRegion: "GO",
+        addressCountry: "BR",
+      },
+      knowsLanguage: ["pt-BR", "en", "es", "de"],
+      knowsAbout: [
+        "Software Engineering",
+        "Full Stack Development",
+        "AWS",
+        "DevSecOps",
+        "Application Security",
+        "Automation",
+        "Java",
+        "TypeScript",
+        "React",
+        "Python",
+      ],
+      sameAs: [
+        "https://github.com/melkyfb",
+        "https://www.linkedin.com/in/devsalem/",
+        "https://www.instagram.com/melkyfb/",
+      ],
+    },
+    {
+      "@type": "WebSite",
+      "@id": websiteId,
+      url: "https://melky.tech/",
+      name: "Melky.tech",
+      inLanguage: t("pt-BR", "en"),
+      publisher: { "@id": personId },
+    },
+    {
+      "@type": "WebPage",
+      "@id": `${canonicalUrl.href}#webpage`,
+      url: canonicalUrl.href,
+      name: pageTitle,
+      description: pageDescription,
+      inLanguage: t("pt-BR", "en"),
+      isPartOf: { "@id": websiteId },
+      about: { "@id": personId },
+    },
+    ...(consulting
+      ? [
+          {
+            "@type": "ProfessionalService",
+            "@id": `${canonicalUrl.href}#service`,
+            name: t(
+              "Consultoria de software — Melky Fernandes",
+              "Software consulting — Melky Fernandes",
+            ),
+            url: canonicalUrl.href,
+            description: pageDescription,
+            provider: { "@id": personId },
+            areaServed: ["BR", "Worldwide"],
+            availableLanguage: ["pt-BR", "en", "es", "de"],
+            serviceType: [
+              t("Desenvolvimento de software sob medida", "Custom software development"),
+              t("Automação de processos", "Workflow automation"),
+              t("Arquitetura em nuvem AWS", "AWS cloud architecture"),
+              "DevSecOps",
+              t("Segurança de aplicações", "Application security"),
+            ],
+          },
+        ]
+      : []),
+    ...(data
+      ? [
+          {
+            "@type": "CreativeWork",
+            "@id": `${canonicalUrl.href}#project`,
+            name: data.name,
+            url: canonicalUrl.href,
+            description: data.summary,
+            inLanguage: t("pt-BR", "en"),
+            author: { "@id": personId },
+            keywords: data.tech,
+            isPartOf: { "@id": websiteId },
+          },
+        ]
+      : []),
+  ],
+};
+const structuredDataJson = JSON.stringify(structuredData).replaceAll(
+  "<",
+  "\\u003c",
+);
 const cv = "/references/Curriculum%20Vitae.pdf";
 const github = "https://github.com/melkyfb";
 const jobs = [
@@ -161,6 +263,7 @@ const certs = [
     <meta name="twitter:description" content={pageDescription} />
     <meta name="twitter:image" content={socialImage} />
     <meta name="twitter:image:alt" content={socialImageAlt} />
+    <script type="application/ld+json" set:html={structuredDataJson} />
     {["pt", "en"].map((l) => (
       <link rel="alternate" hreflang={l} href={new URL(url(l), Astro.site)} />
     ))}
