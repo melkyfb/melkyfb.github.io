@@ -1,0 +1,51 @@
+---
+title: QoS 1 com consumidor idempotente
+slug: qos1-consumidor-idempotente
+description: Por que telemetria de robôs deve aceitar entrega pelo menos uma vez e tornar o consumidor idempotente, em vez de perseguir exactly-once.
+date: 2026-12-18
+---
+
+## O problema não é a duplicata
+
+Em sistemas distribuídos, duplicata não é exceção rara. É consequência normal de timeout, retry e confirmação perdida. O produtor envia, não recebe a confirmação a tempo e tenta de novo. A primeira mensagem pode ter chegado. A segunda também chega.
+
+Na telemetria de uma frota de robôs, isso fica mais visível. O equipamento perde conexão, acumula leituras e reconecta em rajada. Se cada reenvio sobrescreve estado sem critério, o histórico deixa de ser confiável. Se o sistema tenta bloquear qualquer duplicata na origem, ele passa a depender de coordenação que a rede instável não oferece.
+
+A decisão no [Robot Fleet Telemetry](/pt/projetos/robot-fleet-telemetry/) foi aceitar entrega **pelo menos uma vez** e colocar a proteção no consumidor.
+
+## QoS 1 assume a realidade da rede
+
+No MQTT, QoS 1 significa que a mensagem será entregue pelo menos uma vez. Pode duplicar. Essa garantia é mais fraca que exactly-once, mas é honesta: ela não promete o que uma rede com queda, retry e confirmação perdida não consegue sustentar sem custo alto de coordenação.
+
+O pipeline usa AWS IoT Core para receber telemetria por MQTT com TLS mútuo e certificado por dispositivo. Uma regra envia as mensagens para o SQS. A fila absorve picos de reconexão e separa a chegada do processamento. Depois, uma Lambda em TypeScript valida o contrato com Zod e grava no DynamoDB.
+
+Nesse desenho, duplicata pode nascer em mais de um ponto: reenvio do robô, reentrega da fila ou retry do consumidor. Tratar só um desses pontos não resolve.
+
+## Idempotência é a fronteira certa
+
+Consumidor idempotente significa que processar a mesma mensagem duas vezes produz o mesmo efeito final de processar uma vez. No projeto, a gravação no DynamoDB é condicional para a mesma leitura do mesmo robô no mesmo instante. A segunda entrega não sobrescreve o dado já persistido.
+
+Isso muda o tipo de pergunta que o sistema precisa responder. Em vez de “como garanto que nunca duplique?”, a pergunta vira “qual é a chave natural desta leitura e qual escrita deve vencer?”. Para telemetria, robô e instante formam uma identidade prática. Para outros domínios, pode ser pedido e evento, pagamento e provedor, ou documento e versão.
+
+A chave precisa nascer do domínio, não de um identificador aleatório gerado a cada tentativa. Se cada retry cria um ID novo, o consumidor enxerga eventos diferentes e a idempotência some.
+
+## O que essa decisão não resolve
+
+Idempotência não corrige relógio errado no dispositivo, leitura fora de ordem com timestamps diferentes, nem contrato mal validado. Por isso o pipeline também valida schema na borda, usa dead-letter queue para mensagens que falham repetidamente e mantém Device Shadow para reconciliar estado desejado quando o robô volta.
+
+Também há limite documentado no repositório: a sequência do simulador reinicia com o processo, e a condição principal está ligada a robô e timestamp. Esse tipo de limite precisa ficar explícito. Idempotência mal delimitada vira falsa sensação de segurança.
+
+## Regra prática
+
+Se a rede pode cair e o produtor pode tentar de novo, projete para duplicata desde o início:
+
+- aceite entrega pelo menos uma vez quando exactly-once custar coordenação demais;
+- defina a chave natural do evento;
+- torne a escrita condicional ou deduplicável;
+- valide o contrato antes de persistir;
+- envie falhas repetidas para uma fila morta inspecionável;
+- documente onde a garantia termina.
+
+Exactly-once é uma promessa forte. Em telemetria de borda, uma promessa menor, verificável e com consumidor idempotente costuma ser a engenharia mais segura.
+
+Código e decisões: [github.com/melkyfb/robot-fleet-telemetry](https://github.com/melkyfb/robot-fleet-telemetry).

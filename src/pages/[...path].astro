@@ -37,10 +37,25 @@ export function getStaticPaths() {
       params: { path: lang + (lang === "pt" ? "/consultoria" : "/consulting") },
       props: { lang, catalog, list: featured, item: null, consulting: true },
     });
+    if (lang === "pt") {
+      const articles = Object.values(
+        import.meta.glob("../articles/pt/*.mdx", { eager: true }),
+      ).sort((a, b) => b.frontmatter.date.localeCompare(a.frontmatter.date));
+      routes.push({
+        params: { path: "pt/artigos" },
+        props: { lang, catalog, list: featured, item: null, consulting: false, articles, article: null },
+      });
+      for (const article of articles) {
+        routes.push({
+          params: { path: "pt/artigos/" + article.frontmatter.slug },
+          props: { lang, catalog, list: featured, item: null, consulting: false, articles, article },
+        });
+      }
+    }
     return routes;
   });
 }
-const { lang, catalog, list, item, consulting } = Astro.props;
+const { lang, catalog, list, item, consulting, articles = [], article = null } = Astro.props;
 const pt = lang === "pt",
   t = (a, b) => (pt ? a : b);
 const base = "/" + lang + "/",
@@ -50,7 +65,11 @@ const data = item?.frontmatter,
   meta = repos[data?.slug];
 const consultingUrl = (l: string) => l === "pt" ? "/pt/consultoria/" : "/en/consulting/";
 const consultingTitle = t("Consultoria", "Consulting");
-const url = (l: string) => consulting ? consultingUrl(l) :
+const articleData = article?.frontmatter;
+const ArticleContent = article?.Content;
+const url = (l: string) => articleData ? "/pt/artigos/" + articleData.slug + "/" :
+  articles.length && Astro.url.pathname.startsWith("/pt/artigos") ? "/pt/artigos/" :
+  consulting ? consultingUrl(l) :
   "/" +
   l +
   "/" +
@@ -64,7 +83,7 @@ const pitch = t(
   "Sou Melky Fernandes, engenheiro de software com mais de 12 anos de experiência. Desenvolvo soluções sob medida, automatizo processos e conecto sistemas para simplificar a operação da sua empresa.",
   "I am Melky Fernandes, a software engineer with over 12 years of experience. I build custom software, automate workflows and connect systems to simplify your day-to-day operations.",
 );
-const pageTitle = `${consulting ? consultingTitle : data?.name || "Melky Fernandes"} | ${role} | Melky.tech`;
+const pageTitle = articleData ? `${articleData.title} | Melky Fernandes | Melky.tech` : Astro.url.pathname === "/pt/artigos/" ? "Artigos técnicos | Melky Fernandes | Melky.tech" : `${consulting ? consultingTitle : data?.name || "Melky Fernandes"} | ${role} | Melky.tech`;
 const homeDescription = t(
   "Melky Fernandes é Engenheiro Full Stack Sênior com experiência em AWS, DevSecOps, automação e sistemas distribuídos para produtos digitais confiáveis.",
   "Melky Fernandes is a Senior Full Stack Engineer experienced in AWS, DevSecOps, automation and distributed systems for reliable digital products.",
@@ -74,6 +93,8 @@ const consultingDescription = t(
   "Software consulting to automate workflows, integrate systems and strengthen AWS applications through architecture, security and reliable operations.",
 );
 const pageDescription =
+  articleData?.description ||
+  (Astro.url.pathname === "/pt/artigos/" ? "Artigos técnicos de Melky Fernandes sobre arquitetura, AWS, sistemas distribuídos, segurança e decisões de engenharia em projetos reais." : "") ||
   data?.description ||
   data?.summary ||
   (consulting ? consultingDescription : homeDescription);
@@ -161,6 +182,21 @@ const structuredData = {
               "DevSecOps",
               t("Segurança de aplicações", "Application security"),
             ],
+          },
+        ]
+      : []),
+    ...(articleData
+      ? [
+          {
+            "@type": "Article",
+            "@id": `${canonicalUrl.href}#article`,
+            headline: articleData.title,
+            description: pageDescription,
+            datePublished: articleData.date,
+            inLanguage: "pt-BR",
+            author: { "@id": personId },
+            publisher: { "@id": personId },
+            mainEntityOfPage: { "@id": `${canonicalUrl.href}#webpage` },
           },
         ]
       : []),
@@ -255,7 +291,7 @@ const certs = [
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
     <link rel="canonical" href={canonicalUrl} />
-    <meta property="og:type" content={data ? "article" : "website"} />
+    <meta property="og:type" content={data || articleData ? "article" : "website"} />
     <meta property="og:site_name" content="Melky.tech" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
@@ -276,7 +312,9 @@ const certs = [
     <meta name="twitter:image:alt" content={socialImageAlt} />
     <script type="application/ld+json" set:html={structuredDataJson} />
     <link rel="alternate" hreflang="pt-BR" href={new URL(url("pt"), Astro.site)} />
-    <link rel="alternate" hreflang="en" href={new URL(url("en"), Astro.site)} />
+    {!Astro.url.pathname.startsWith("/pt/artigos") && (
+      <link rel="alternate" hreflang="en" href={new URL(url("en"), Astro.site)} />
+    )}
     <link rel="alternate" hreflang="x-default" href={new URL(url("pt"), Astro.site)} />
   </head>
   <body id="top">
@@ -288,14 +326,15 @@ const certs = [
         </a>
         <div class="links">
           <a href={consultingUrl(lang)} aria-current={consulting ? "page" : undefined}>{consultingTitle}</a>
+          {pt && <a href="/pt/artigos/" aria-current={Astro.url.pathname.startsWith("/pt/artigos") ? "page" : undefined}>Artigos</a>}
           {[
             [path, t("Projetos", "Projects")],
             [t("experiencia", "experience"), t("Experiência", "Experience")],
             [t("sobre", "about"), t("Sobre", "About")],
           ].map(([id, title]) => (
-            <a href={(data || consulting ? base : "") + "#" + id}>{title}</a>
+            <a href={(data || consulting || Astro.url.pathname.startsWith("/pt/artigos") ? base : "") + "#" + id}>{title}</a>
           ))}
-          <a href={(data ? base : "") + t("#contato", "#contact")}>{t("Contato", "Contact")}</a>
+          <a href={(data || Astro.url.pathname.startsWith("/pt/artigos") ? base : "") + t("#contato", "#contact")}>{t("Contato", "Contact")}</a>
           <a href="https://ai.melky.tech/">IA Tools</a>
         </div>
         <div class="languages">
@@ -315,7 +354,31 @@ const certs = [
     </header>
     <ContactDock pt={pt} project={data?.name} />
     <main id="main" tabindex="-1">
-      {data ? (
+      {articleData ? (
+        <article>
+          <a href="/pt/artigos/">‹ Artigos</a>
+          <h1>{articleData.title}</h1>
+          <p><time datetime={articleData.date}>{new Date(articleData.date + "T12:00:00").toLocaleDateString("pt-BR")}</time> · Melky Fernandes</p>
+          <ArticleContent />
+        </article>
+      ) : Astro.url.pathname === "/pt/artigos/" ? (
+        <section>
+          <h1>Artigos técnicos</h1>
+          <p>Decisões de arquitetura, segurança e sistemas distribuídos a partir de projetos reais.</p>
+          <div class="projects">
+            {articles.map(({ frontmatter: a }) => (
+              <a class="project" href={"/pt/artigos/" + a.slug + "/"}>
+                <div>
+                  <h2>{a.title}</h2>
+                  <p>{a.description}</p>
+                  <small>{new Date(a.date + "T12:00:00").toLocaleDateString("pt-BR")}</small>
+                  <strong>Ler artigo</strong>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      ) : data ? (
         <article>
           <a href={base + "#" + path}>‹ {t("Projetos", "Projects")}</a>
           <h1>{data.name}</h1>
