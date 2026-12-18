@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#061537"/>
+  <path d="M282 512 512 282v230z" fill="#0744d9"/>
+  <text x="256" y="256" text-anchor="middle" dominant-baseline="central" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="132" font-weight="700" fill="#81deff">&lt;MT/&gt;</text>
+</svg>
