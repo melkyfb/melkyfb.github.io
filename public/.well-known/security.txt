@@ -1,0 +1,4 @@
+Contact: mailto:contato@melky.tech
+Expires: 2027-12-18T00:00:00.000Z
+Preferred-Languages: pt, en, de
+Canonical: https://melky.tech/.well-known/security.txt
