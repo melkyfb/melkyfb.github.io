@@ -11,10 +11,30 @@ flow: [Tiptap, Yjs, WebSocket, Hocuspocus]
 
 {/* github.com/melkyfb/colabora @ 81afdff frontend/src/Editor.tsx, frontend/src/api.ts */}
 
-## Solução
+## Problema
 
-Na prova de conceito, o editor Tiptap usa Yjs para combinar alterações de vários participantes. O navegador sincroniza o documento por WebSocket com o Hocuspocus.
+Edição colaborativa em tempo real e processamento pesado de documentos têm perfis opostos. A sincronização precisa responder em milissegundos e tolerar alterações simultâneas. Conversão, indexação e IA podem levar mais tempo e consumir muito mais CPU e memória.
 
-## Decisão técnica
+Misturar os dois tráfegos no mesmo serviço cria um gargalo previsível: uma tarefa pesada passa a competir com o WebSocket que mantém a experiência de edição fluida.
 
-Para converter um documento, o editor faz uma requisição HTTP à API em Python. As edições continuam pelo WebSocket enquanto a conversão é processada.
+## Arquitetura
+
+O Colabora, também chamado Nyx Platform, é uma prova de conceito com arquitetura dual-stack. No frontend, React e Tiptap oferecem o editor. Yjs representa o documento como CRDT e combina alterações de vários participantes sem depender de um bloqueio central.
+
+O tráfego em tempo real vai direto ao Hocuspocus por WebSocket, com Redis previsto para pub/sub e escala horizontal. A API em Python com FastAPI fica fora desse caminho: ela recebe requisições REST para processamento e conversão, sem fazer proxy de WebSocket.
+
+A camada de dados e IA separa responsabilidades: MySQL para estado final e dados de negócio, OpenSearch para busca vetorial e RAG, e Cerbos para autorização ABAC.
+
+## Decisões técnicas
+
+A regra central é simples: FastAPI nunca faz proxy do tráfego em tempo real. Isso mantém o caminho crítico curto e permite escalar sincronização e processamento de forma independente.
+
+Outra decisão é tratar autorização como política externa ao código de negócio. Com Cerbos, regras ABAC podem evoluir sem espalhar condicionais de permissão por cada endpoint.
+
+## Estado atual
+
+É uma prova de conceito, não um produto em produção. O valor do projeto está na separação explícita de responsabilidades e nos limites documentados entre CRDT, API, persistência, busca e autorização.
+
+## Stack
+
+React, Tiptap, Yjs, Hocuspocus, WebSocket, Python, FastAPI, MySQL, Redis, OpenSearch e Cerbos.

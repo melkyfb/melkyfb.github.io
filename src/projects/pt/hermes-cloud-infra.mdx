@@ -9,10 +9,30 @@ order: 4
 
 {/* github.com/melkyfb/hermes-cloud-infra @ 4dc2fe6 infra/lib/ecs-stack.ts */}
 
-## Solução
+## Problema
 
-O repositório descreve um proxy compatível com a API da OpenAI e um gateway de mensagens. Ambos rodam no ECS Fargate em uma VPC privada.
+Agentes de IA precisam acessar provedores de modelo e canais de mensagem sem expor cada serviço diretamente à internet. Quando proxy, gateway e estado ficam misturados, uma atualização simples passa a exigir redeploy de tudo e amplia a superfície de ataque.
 
-## Decisão técnica
+O Hermes organiza essa infraestrutura na AWS com rede privada, implantação reproduzível e separação entre o proxy compatível com a API da OpenAI e o agente de mensagens.
 
-O CDK define o proxy e o agente como serviços separados em sub-redes privadas. Com isso, uma nova versão do proxy pode entrar em produção sem uma nova implantação do agente.
+## Arquitetura
+
+O repositório usa AWS CDK em stacks ordenadas para VPC, EFS, ECR e ECS. Os serviços rodam em ECS Fargate dentro de uma VPC privada na região eu-central-1. O FreeLLMAPI fica acessível apenas dentro da VPC, por Service Connect, no endereço interno do serviço.
+
+Imagens são republicadas em repositórios ECR próprios por Dockerfiles finos. Pipelines do GitHub Actions fazem deploy por alvo, com confiança OIDC para a AWS em vez de chaves estáticas de longa duração no CI.
+
+Segredos ficam no AWS Secrets Manager. O estado persistente do agente usa EFS, o que permite reiniciar tarefas sem perder a sessão configurada.
+
+## Decisões técnicas
+
+Proxy e agente são serviços ECS separados em sub-redes privadas. Assim, uma nova versão do proxy pode entrar sem nova implantação do agente, e cada serviço recebe apenas as permissões e conexões de que precisa.
+
+A ordem de deploy também é explícita: primeiro a confiança OIDC, depois ECR, depois os demais stacks. Isso resolve o problema de o ECS precisar de imagens que ainda não existem no primeiro provisionamento.
+
+## Estado atual e limites
+
+O repositório documenta hardening ainda pendente: substituir permissões amplas do papel de deploy por política de menor privilégio, ativar GuardDuty, AWS Config e alarmes, e fixar imagens por digest. Esses itens são tratados como próximos passos, não como controles já implantados.
+
+## Stack
+
+AWS CDK, ECS Fargate, VPC, ECR, EFS, Secrets Manager, Service Connect, GitHub Actions e OIDC.

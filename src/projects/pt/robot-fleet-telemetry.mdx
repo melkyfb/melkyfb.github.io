@@ -11,10 +11,28 @@ flow: [Robôs, AWS IoT Core, SQS, Lambda, DynamoDB]
 
 {/* github.com/melkyfb/robot-fleet-telemetry @ d19b043 infra/ingest.tf, services/ingest/src/handler.ts */}
 
-## Solução
+## Problema
 
-Os robôs enviam telemetria por MQTT. Uma fila SQS separa a chegada das mensagens do processamento. Uma função Lambda valida os dados antes de gravá-los no DynamoDB.
+Uma frota de robôs em rede instável não se comporta como uma aplicação web comum. O equipamento pode ficar offline por horas, reconectar em rajada e reenviar mensagens. Ao mesmo tempo, a credencial de cada dispositivo vive fora do perímetro da nuvem e precisa ter escopo mínimo.
 
-## Decisão técnica
+O projeto é um estudo reproduzível desse cenário, com robôs Franka FR3 simulados e infraestrutura provisionada inteiramente com Terraform. Nada é configurado manualmente no console da AWS.
 
-A fila pode entregar a mesma mensagem duas vezes. Uma gravação condicional no DynamoDB impede que a segunda entrega sobrescreva a leitura do mesmo robô no mesmo instante. O Device Shadow mantém o estado desejado até a reconexão.
+## Arquitetura
+
+Cada robô publica telemetria por MQTT sobre TLS mútuo, com certificado X.509 próprio. O AWS IoT Core mantém o registro de dispositivos e aplica política restrita ao nome da Thing conectada. Uma regra de IoT envia as mensagens para o SQS, que absorve picos e separa a ingestão do processamento.
+
+A Lambda de ingestão, em TypeScript e Node.js 22, valida o contrato com Zod antes de gravar no DynamoDB. Mensagens que falham repetidamente vão para uma dead-letter queue, onde podem ser inspecionadas e reprocessadas em vez de desaparecer.
+
+## Decisões técnicas
+
+A entrega usa QoS 1, ou seja, pelo menos uma vez. Em vez de perseguir entrega exatamente uma vez, o consumidor é idempotente: uma gravação condicional impede que a mesma leitura do mesmo robô no mesmo instante sobrescreva o dado já persistido.
+
+Comandos da nuvem para o dispositivo usam Device Shadow. Se o robô estiver offline, o estado desejado permanece registrado e ele converge para esse estado ao reconectar. O DynamoDB usa TTL de 30 dias para limitar retenção da telemetria de estudo.
+
+## Estado atual
+
+O pipeline foi implantado e verificado contra uma conta AWS real. O repositório registra testes unitários do serviço de ingestão e do simulador, além de script de verificação que consulta a conta implantada. Limites conhecidos também estão documentados, incluindo cenários ainda não exercitados ao vivo, como destruição completa da infraestrutura e ciclo longo de queda e reconexão.
+
+## Stack
+
+AWS IoT Core, MQTT, SQS, Lambda, DynamoDB, Terraform, TypeScript, Node.js e Zod.

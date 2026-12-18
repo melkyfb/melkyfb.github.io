@@ -11,10 +11,28 @@ flow: [Robots, AWS IoT Core, SQS, Lambda, DynamoDB]
 
 {/* github.com/melkyfb/robot-fleet-telemetry @ d19b043 infra/ingest.tf, services/ingest/src/handler.ts */}
 
-## Solution
+## Problem
 
-Robots send telemetry over MQTT. SQS separates ingestion from processing. A Lambda function validates messages before writing to DynamoDB.
+A robot fleet on an unreliable network does not behave like a typical web application. Equipment can stay offline for hours, reconnect in bursts and resend messages. At the same time, each device credential lives outside the cloud perimeter and needs the smallest possible scope.
 
-## Engineering decision
+This project is a reproducible study of that scenario, with simulated Franka FR3 robots and infrastructure provisioned entirely with Terraform. Nothing is configured manually in the AWS console.
 
-The queue can deliver a message twice. A conditional write in DynamoDB keeps the second delivery from overwriting the reading for the same robot and timestamp. Device Shadow retains the desired state until the robot reconnects.
+## Architecture
+
+Each robot publishes telemetry over MQTT with mutual TLS and its own X.509 certificate. AWS IoT Core keeps the device registry and applies a policy scoped to the connected Thing name. An IoT rule sends messages to SQS, which absorbs bursts and separates ingestion from processing.
+
+The TypeScript ingestion Lambda, running on Node.js 22, validates the contract with Zod before writing to DynamoDB. Messages that fail repeatedly move to a dead-letter queue, where they can be inspected and reprocessed instead of disappearing.
+
+## Engineering decisions
+
+Delivery uses QoS 1, meaning at least once. Instead of pursuing exactly-once delivery, the consumer is idempotent: a conditional write prevents the same reading from the same robot at the same timestamp from overwriting persisted data.
+
+Cloud-to-device commands use Device Shadow. If a robot is offline, the desired state remains stored and the robot converges to it after reconnecting. DynamoDB uses a 30-day TTL to bound retention for this study telemetry.
+
+## Current state
+
+The pipeline has been deployed and verified against a real AWS account. The repository records unit tests for the ingestion service and simulator, plus a verification script that queries the deployed account. Known limits are also documented, including scenarios not yet exercised live, such as full infrastructure teardown and a long drop-and-reconnect cycle.
+
+## Stack
+
+AWS IoT Core, MQTT, SQS, Lambda, DynamoDB, Terraform, TypeScript, Node.js and Zod.

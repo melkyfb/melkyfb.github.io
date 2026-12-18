@@ -11,10 +11,30 @@ flow: [Tiptap, Yjs, WebSocket, Hocuspocus]
 
 {/* github.com/melkyfb/colabora @ 81afdff frontend/src/Editor.tsx, frontend/src/api.ts */}
 
-## Solution
+## Problem
 
-In this proof of concept, the Tiptap editor uses Yjs to merge changes from multiple participants. The browser synchronizes documents with Hocuspocus over WebSocket.
+Real-time collaborative editing and heavy document processing have opposite profiles. Synchronization must respond in milliseconds and tolerate simultaneous changes. Conversion, indexing and AI work can take longer and consume far more CPU and memory.
 
-## Engineering decision
+Mixing both traffic types in one service creates a predictable bottleneck: a heavy task starts competing with the WebSocket that keeps editing responsive.
 
-To convert a document, the editor sends an HTTP request to the Python API. Edits can continue over the WebSocket while conversion runs.
+## Architecture
+
+Colabora, also called Nyx Platform, is a proof of concept with a dual-stack architecture. On the frontend, React and Tiptap provide the editor. Yjs represents the document as a CRDT and merges changes from multiple participants without relying on a central lock.
+
+Real-time traffic goes directly to Hocuspocus over WebSocket, with Redis planned for pub/sub and horizontal scaling. The Python FastAPI service stays out of that path: it receives REST requests for processing and conversion and never proxies WebSocket traffic.
+
+The data and AI layer separates responsibilities: MySQL for final state and business data, OpenSearch for vector search and RAG, and Cerbos for ABAC authorization.
+
+## Engineering decisions
+
+The central rule is simple: FastAPI never proxies real-time traffic. That keeps the critical path short and lets synchronization and processing scale independently.
+
+Another decision is to treat authorization as policy outside business code. With Cerbos, ABAC rules can evolve without scattering permission conditionals across every endpoint.
+
+## Current state
+
+This is a proof of concept, not a production product. Its value is the explicit separation of responsibilities and the documented boundaries between CRDT, API, persistence, search and authorization.
+
+## Stack
+
+React, Tiptap, Yjs, Hocuspocus, WebSocket, Python, FastAPI, MySQL, Redis, OpenSearch and Cerbos.

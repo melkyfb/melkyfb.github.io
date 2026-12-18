@@ -9,10 +9,30 @@ order: 5
 
 {/* github.com/melkyfb/hermes-cloud-infra @ 4dc2fe6 infra/lib/ecs-stack.ts */}
 
-## Solution
+## Problem
 
-The repository defines an OpenAI-compatible proxy and a messaging gateway. Both run on ECS Fargate inside a private VPC.
+AI agents need access to model providers and messaging channels without exposing every service directly to the internet. When the proxy, gateway and state are mixed together, a simple update requires redeploying everything and expands the attack surface.
 
-## Engineering decision
+Hermes organizes this infrastructure on AWS with a private network, reproducible deployment and separation between the OpenAI-compatible proxy and the messaging agent.
 
-CDK defines the proxy and the agent as separate services in private subnets. This lets the team roll out a proxy update without redeploying the agent.
+## Architecture
+
+The repository uses AWS CDK in ordered stacks for VPC, EFS, ECR and ECS. Services run on ECS Fargate inside a private VPC in eu-central-1. FreeLLMAPI is reachable only inside the VPC through Service Connect, using the service's internal address.
+
+Images are republished to dedicated ECR repositories through thin Dockerfiles. GitHub Actions pipelines deploy per target, using OIDC trust to AWS instead of long-lived static keys in CI.
+
+Secrets live in AWS Secrets Manager. Persistent agent state uses EFS, so tasks can restart without losing the configured session.
+
+## Engineering decisions
+
+The proxy and agent are separate ECS services in private subnets. A new proxy version can roll out without redeploying the agent, and each service receives only the permissions and connections it needs.
+
+Deploy order is also explicit: OIDC trust first, then ECR, then the remaining stacks. That resolves the first-provisioning problem where ECS needs images that do not exist yet.
+
+## Current state and limits
+
+The repository documents pending hardening: replacing broad deploy-role permissions with a least-privilege policy, enabling GuardDuty, AWS Config and alarms, and pinning images by digest. Those items are next steps, not controls already deployed.
+
+## Stack
+
+AWS CDK, ECS Fargate, VPC, ECR, EFS, Secrets Manager, Service Connect, GitHub Actions and OIDC.
