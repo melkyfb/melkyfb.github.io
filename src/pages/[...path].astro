@@ -65,7 +65,18 @@ const pitch = t(
   "I am Melky Fernandes, a software engineer with over 12 years of experience. I build custom software, automate workflows and connect systems to simplify your day-to-day operations.",
 );
 const pageTitle = `${consulting ? consultingTitle : data?.name || "Melky Fernandes"} | ${role} | Melky.tech`;
-const pageDescription = data?.summary || pitch;
+const homeDescription = t(
+  "Melky Fernandes é Engenheiro Full Stack Sênior com experiência em AWS, DevSecOps, automação e sistemas distribuídos para produtos digitais confiáveis.",
+  "Melky Fernandes is a Senior Full Stack Engineer experienced in AWS, DevSecOps, automation and distributed systems for reliable digital products.",
+);
+const consultingDescription = t(
+  "Consultoria de software para automatizar processos, integrar sistemas e fortalecer aplicações na AWS com arquitetura, segurança e operação confiável.",
+  "Software consulting to automate workflows, integrate systems and strengthen AWS applications through architecture, security and reliable operations.",
+);
+const pageDescription =
+  data?.description ||
+  data?.summary ||
+  (consulting ? consultingDescription : homeDescription);
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 const socialImage = new URL(`/og-${lang}.jpg`, Astro.site);
 const socialImageAlt = t(
@@ -160,7 +171,7 @@ const structuredData = {
             "@id": `${canonicalUrl.href}#project`,
             name: data.name,
             url: canonicalUrl.href,
-            description: data.summary,
+            description: pageDescription,
             inLanguage: t("pt-BR", "en"),
             author: { "@id": personId },
             keywords: data.tech,
