@@ -12,6 +12,8 @@ import Pricing from "../components/Pricing.astro";
 import Consulting from "../components/Consulting.astro";
 import ContactDock from "../components/ContactDock.astro";
 import Stack from "../Stack";
+const isoDate = (d) => d instanceof Date ? d.toISOString().slice(0, 10) : String(d).slice(0, 10);
+const fmtDate = (d) => new Date(isoDate(d) + "T12:00:00").toLocaleDateString("pt-BR");
 export function getStaticPaths() {
   const all = import.meta.glob("../projects/*/*.mdx", { eager: true });
   return ["pt", "en"].flatMap((lang) => {
@@ -40,7 +42,7 @@ export function getStaticPaths() {
     if (lang === "pt") {
       const articles = Object.values(
         import.meta.glob("../articles/pt/*.mdx", { eager: true }),
-      ).sort((a, b) => b.frontmatter.date.localeCompare(a.frontmatter.date));
+      ).sort((a, b) => isoDate(b.frontmatter.date).localeCompare(isoDate(a.frontmatter.date)));
       routes.push({
         params: { path: "pt/artigos" },
         props: { lang, catalog, list: featured, item: null, consulting: false, articles, article: null },
@@ -192,7 +194,7 @@ const structuredData = {
             "@id": `${canonicalUrl.href}#article`,
             headline: articleData.title,
             description: pageDescription,
-            datePublished: articleData.date,
+            datePublished: isoDate(articleData.date),
             inLanguage: "pt-BR",
             author: { "@id": personId },
             publisher: { "@id": personId },
@@ -358,7 +360,7 @@ const certs = [
         <article>
           <a href="/pt/artigos/">‹ Artigos</a>
           <h1>{articleData.title}</h1>
-          <p><time datetime={articleData.date}>{new Date(articleData.date + "T12:00:00").toLocaleDateString("pt-BR")}</time> · Melky Fernandes</p>
+          <p><time datetime={isoDate(articleData.date)}>{fmtDate(articleData.date)}</time> · Melky Fernandes</p>
           <ArticleContent />
         </article>
       ) : Astro.url.pathname === "/pt/artigos/" ? (
@@ -371,7 +373,7 @@ const certs = [
                 <div>
                   <h2>{a.title}</h2>
                   <p>{a.description}</p>
-                  <small>{new Date(a.date + "T12:00:00").toLocaleDateString("pt-BR")}</small>
+                  <small>{fmtDate(a.date)}</small>
                   <strong>Ler artigo</strong>
                 </div>
               </a>
