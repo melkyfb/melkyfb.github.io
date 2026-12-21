@@ -1,0 +1,39 @@
+---
+title: Quando o cliente é um robô: auditoria de segurança e SEO em um e-commerce WooCommerce
+slug: case-auditoria-ecommerce-woocommerce
+description: Como uma loja WooCommerce descobriu que 99% dos visitantes eram bots, bloqueou 34 crawlers de IA na borda e recuperou o controle de medição, checkout e DNS.
+date: 2026-12-21
+---
+
+## O sintoma
+
+Uma distribuidora de autopeças de Goiânia, no mercado desde 2003, tinha um e-commerce WordPress com WooCommerce que parecia receber centenas de visitantes por dia. O Google Analytics recém-instalado contou outra história: cerca de 877 usuários em um dia, 99% estrangeiros, 100% vindos de link direto, 100% em Chrome desktop, engajamento de 1,71% e duração média de zero segundo.
+
+Não eram clientes. Eram crawlers executando JavaScript e emulando tela de celular.
+
+## O diagnóstico
+
+A análise da Cloudflare confirmou a escala: 284,6 mil requisições em 24 horas, com crawlers de IA respondendo por 62,7% do tráfego da semana. Um único agente, o ClaudeBot, fez 135,5 mil requisições em um dia, quase metade de tudo. A taxa de erro 5xx estava em 7,62% e o cache acertava só 8,58% das requisições.
+
+Cada uma dessas requisições virava PHP e MySQL numa hospedagem compartilhada, competindo com cliente de verdade tentando fechar pedido. O Search Console mostrava o público real: 81 cliques em 28 dias, 97,5% do Brasil.
+
+## O que foi feito
+
+O trabalho foi conduzido item a item, com aprovação do cliente a cada mudança em produção:
+
+- **Auditoria de segurança:** remoção de plugins nulled, 1.341 usuários bot deletados, avaliações spam removidas, Turnstile e honeypot no cadastro, arquivos expostos retirados do ar, headers de segurança, HSTS, DMARC e security.txt.
+- **Auditoria de SEO:** robots.txt, sitemap, títulos, textos alternativos, conteúdo misto e cache corrigidos; sitemap aceito no Google e no Bing.
+- **Checkout:** o plugin de checkout brasileiro antigo foi substituído com paridade de campos para pessoa física e jurídica, backup congelado antes do corte e plano de rollback.
+- **DNS e TLS:** migração para a Cloudflare, com um incidente de certificado no caminho: a renovação automática derrubou o domínio principal com erro 526, o site foi restaurado em minutos rebaixando o modo SSL e a causa foi documentada até a correção definitiva.
+- **Medição:** GA4 novo sob controle do cliente, consentimento LGPD com padrão negado, eventos de busca sem resultado e atribuição de origem com consentimento.
+- **Bots:** bloqueio de 34 crawlers de IA na borda, preservando Googlebot e Bingbot; limite de taxa na paginação do catálogo; Bot Fight Mode; bloqueio de scrapers conhecidos; login e admin bloqueados fora do Brasil e desafiados dentro dele.
+
+## O resultado
+
+Nas primeiras horas, só o bloqueio de IA acumulou mais de 16 mil eventos. Requisições que antes geravam página dinâmica passaram a morrer na borda da Cloudflare, sem tocar a hospedagem. Home, catálogo, produto e checkout foram verificados após cada etapa, sem criar pedido de teste.
+
+## A lição
+
+Tráfego alto não é audiência. Em e-commerce pequeno, o custo de crawler agressivo é externalizado para quem publica: lentidão, erro 5xx e hospedagem maior. A defesa não é bloquear tudo, é separar quem traz cliente, como Google e Bing, de quem só extrai dado, e barrar o segundo na borda, antes de virar custo de origem.
+
+Se a sua loja WordPress ou WooCommerce está lenta sem explicação, a primeira pergunta não é qual plugin de cache instalar. É quem está fazendo as requisições.
