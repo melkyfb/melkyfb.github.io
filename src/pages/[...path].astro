@@ -42,7 +42,7 @@ export function getStaticPaths() {
     if (lang === "pt") {
       const articles = Object.values(
         import.meta.glob("../articles/pt/*.mdx", { eager: true }),
-      ).sort((a, b) => isoDate(b.frontmatter.date).localeCompare(isoDate(a.frontmatter.date)));
+      ).sort((a, b) => String(b.frontmatter.date).localeCompare(String(a.frontmatter.date)));
       routes.push({
         params: { path: "pt/artigos" },
         props: { lang, catalog, list: featured, item: null, consulting: false, articles, article: null },
