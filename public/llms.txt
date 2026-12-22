@@ -6,6 +6,9 @@
 
 - [Página inicial (PT)](https://melky.tech/pt/): perfil, experiência, stack e contato.
 - [Consultoria (PT)](https://melky.tech/pt/consultoria/): serviços de consultoria em engenharia de software, nuvem e segurança de aplicações.
+- [Consultoria de software em Goiânia e região](https://melky.tech/pt/consultoria-de-software-goiania/): consultoria para Goiânia, Aparecida de Goiânia e região metropolitana, com base em Edealina e atendimento remoto no dia a dia.
+- [Engenheiro de software em Edealina e região](https://melky.tech/pt/consultoria-de-software-edealina/): consultoria presencial e remota a partir de Edealina, Goiás.
+- [Consultoria de software remota em todo o Brasil](https://melky.tech/pt/consultoria-de-software-remota-brasil/): atendimento remoto para empresas em todo o Brasil.
 - [Home (EN)](https://melky.tech/en/): profile, experience, stack and contact.
 - [Consulting (EN)](https://melky.tech/en/consulting/): software engineering, cloud and application security consulting.
 
