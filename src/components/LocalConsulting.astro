@@ -1,0 +1,136 @@
+---
+import "@fontsource-variable/manrope/index.css";
+import "@fontsource-variable/instrument-sans/index.css";
+import "@fontsource-variable/hanken-grotesk/index.css";
+import "@fontsource-variable/schibsted-grotesk/index.css";
+import "../style.css";
+
+interface Props {
+  title: string;
+  description: string;
+  heading: string;
+  intro: string;
+  area: string;
+  localContext: string;
+  localNeeds: string[];
+  meeting: string;
+  areaHeading: string;
+}
+const { title, description, heading, intro, area, localContext, localNeeds, meeting, areaHeading } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "https://melky.tech/#person",
+      name: "Melky Fernandes",
+      url: "https://melky.tech/pt/",
+      jobTitle: "Engenheiro Full Stack Sênior",
+      email: "mailto:contato@melky.tech",
+      address: { "@type": "PostalAddress", addressLocality: "Edealina", addressRegion: "GO", addressCountry: "BR" },
+      sameAs: ["https://github.com/melkyfb", "https://www.linkedin.com/in/devsalem/", "https://www.instagram.com/melkyfb/"],
+    },
+    {
+      "@type": "ProfessionalService",
+      "@id": `${canonical.href}#service`,
+      name: title,
+      url: canonical.href,
+      description,
+      provider: { "@id": "https://melky.tech/#person" },
+      areaServed: area,
+      availableLanguage: ["pt-BR", "en", "es"],
+      serviceType: ["Consultoria de software", "Desenvolvimento de software sob medida", "Automação de processos", "Arquitetura em nuvem AWS", "DevSecOps", "Segurança de aplicações"],
+    },
+    {
+      "@type": "WebPage",
+      "@id": `${canonical.href}#webpage`,
+      url: canonical.href,
+      name: title,
+      description,
+      inLanguage: "pt-BR",
+      about: { "@id": `${canonical.href}#service` },
+    },
+  ],
+};
+---
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#061537" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>{title} | Melky Fernandes | Melky.tech</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Melky.tech" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL("/og-pt.jpg", Astro.site)} />
+    <meta property="og:locale" content="pt_BR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={JSON.stringify(structuredData).replaceAll("<", "\\u003c")} />
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">Ir ao conteúdo</a>
+    <header>
+      <nav>
+        <a class="logo" href="/pt/">Melky.tech</a>
+        <div class="links">
+          <a href="/pt/consultoria/">Consultoria</a>
+          <a href="/pt/artigos/">Artigos</a>
+          <a href="/pt/#projetos">Projetos</a>
+          <a href="/pt/#experiencia">Experiência</a>
+          <a href="/pt/#contato">Contato</a>
+        </div>
+      </nav>
+    </header>
+    <main id="main" tabindex="-1">
+      <div class="hero">
+        <div class="intro">
+          <span>Melky Fernandes · Engenheiro Full Stack Sênior</span>
+          <h1>{heading}</h1>
+          <p>{intro}</p>
+          <a class="cta" href="mailto:contato@melky.tech">Conversar sobre meu projeto</a>
+          <a href="/pt/consultoria/">Ver serviços e preços</a>
+        </div>
+        <img src="/melky.webp" alt="Melky Fernandes" width="1200" height="1200" fetchpriority="high" />
+      </div>
+
+      <section>
+        <h2>{areaHeading}</h2>
+        <p>{localContext}</p>
+        <p>{meeting}</p>
+      </section>
+
+      <section>
+        <h2>Problemas que resolvo</h2>
+        <div class="projects">
+          {localNeeds.map((need) => (
+            <div class="project"><div><h3>{need}</h3></div></div>
+          ))}
+        </div>
+      </section>
+
+      <section>
+        <h2>Experiência que sustenta a consultoria</h2>
+        <p>Sou engenheiro de software com mais de 11 anos de experiência em produtos web, integrações, arquitetura em nuvem AWS, automação, DevSecOps e segurança de aplicações. Trabalhei em empresas no Brasil e na Alemanha, incluindo Planerio, InnoScripta e IBM via Stefanini.</p>
+        <p>Certificações: AWS Certified Solutions Architect – Associate, AWS Certified Cloud Practitioner e CompTIA Security+. Sem promessa genérica: o escopo começa pelo processo atual, pelo custo do problema e por uma entrega pequena verificável.</p>
+        <p><a href="/pt/artigos/case-auditoria-ecommerce-woocommerce/">Ler case de auditoria de e-commerce</a> · <a href="/pt/#projetos">Ver projetos</a> · <a href="/pt/artigos/">Ler artigos técnicos</a> · <a href="https://github.com/melkyfb">GitHub</a> · <a href="https://www.linkedin.com/in/devsalem/">LinkedIn</a></p>
+      </section>
+
+      <section>
+        <h2>Áreas de atendimento</h2>
+        <p>
+          <a href="/pt/consultoria-de-software-goiania/">Goiânia e região</a> ·
+          <a href="/pt/consultoria-de-software-edealina/">Edealina e região</a> ·
+          <a href="/pt/consultoria-de-software-remota-brasil/">Atendimento remoto em todo o Brasil</a>
+        </p>
+        <p>Contato: <a href="mailto:contato@melky.tech">contato@melky.tech</a></p>
+      </section>
+    </main>
+    <footer><b>Melky.tech</b> © {new Date().getFullYear()} <a href="#top">Voltar ao topo ↑</a></footer>
+  </body>
+</html>

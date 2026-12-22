@@ -122,7 +122,7 @@ const structuredData = {
       email: `mailto:${email}`,
       address: {
         "@type": "PostalAddress",
-        addressLocality: "Goiânia",
+        addressLocality: "Edealina",
         addressRegion: "GO",
         addressCountry: "BR",
       },
@@ -450,6 +450,17 @@ const certs = [
             </div>
           </section>
           {consulting && <><ServiceMap pt={pt} /><Pricing pt={pt} /></>}
+          {consulting && pt && (
+            <section>
+              <h2>Áreas de atendimento</h2>
+              <p>Base em Edealina, Goiás, com atendimento em Goiânia e região e remoto para todo o Brasil.</p>
+              <p>
+                <a href="/pt/consultoria-de-software-goiania/">Consultoria de software em Goiânia e região</a> ·
+                <a href="/pt/consultoria-de-software-edealina/">Engenheiro de software em Edealina e região</a> ·
+                <a href="/pt/consultoria-de-software-remota-brasil/">Consultoria remota em todo o Brasil</a>
+              </p>
+            </section>
+          )}
           {!consulting && (<>
           <section id={path}>
             <h2>{t("Problemas que resolvi", "Problems I’ve solved")}</h2>
