@@ -1,0 +1,30 @@
+# Melky Fernandes — Melky.tech
+
+> Melky Fernandes é engenheiro de software sênior full-stack, com mais de 11 anos de experiência, atuação em arquitetura em nuvem, DevSecOps e Application Security. Este site reúne consultoria, projetos e artigos técnicos em português e inglês.
+
+## Principal
+
+- [Página inicial (PT)](https://melky.tech/pt/): perfil, experiência, stack e contato.
+- [Consultoria (PT)](https://melky.tech/pt/consultoria/): serviços de consultoria em engenharia de software, nuvem e segurança de aplicações.
+- [Home (EN)](https://melky.tech/en/): profile, experience, stack and contact.
+- [Consulting (EN)](https://melky.tech/en/consulting/): software engineering, cloud and application security consulting.
+
+## Artigos
+
+- [Quando o cliente é um robô: auditoria de segurança e SEO em um e-commerce WooCommerce](https://melky.tech/pt/artigos/case-auditoria-ecommerce-woocommerce/): case anonimizado sobre crawlers de IA, bloqueio na borda com Cloudflare, auditorias de segurança e SEO, checkout e medição com consentimento.
+- [QoS 1 com consumidor idempotente](https://melky.tech/pt/artigos/qos1-consumidor-idempotente/): artigo técnico sobre entrega de mensagens e idempotência.
+- [Todos os artigos](https://melky.tech/pt/artigos/): índice de artigos técnicos.
+
+## Projetos
+
+- [Colabora / Nyx Platform](https://melky.tech/pt/projetos/colabora/): documentação colaborativa e gestão em tempo real.
+- [Hermes Cloud Infra](https://melky.tech/pt/projetos/hermes-cloud-infra/): infraestrutura em nuvem para agentes, com Zero Trust.
+- [Robot Fleet Telemetry](https://melky.tech/pt/projetos/robot-fleet-telemetry/): telemetria de frota de robôs.
+- [Awesome Download Manager](https://melky.tech/pt/projetos/awesome-download-manager/): gerenciador de downloads.
+- [Job Hunter](https://melky.tech/pt/projetos/job-hunter/): ferramenta desktop de apoio à busca profissional.
+
+## Contato e perfis
+
+- [GitHub](https://github.com/melkyfb)
+- [LinkedIn](https://www.linkedin.com/in/devsalem)
+- E-mail: contato@melky.tech
