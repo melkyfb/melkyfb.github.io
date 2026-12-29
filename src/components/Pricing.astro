@@ -5,23 +5,23 @@ interface Props { pt: boolean }
 const { pt } = Astro.props;
 const regular = prices(pt ? "pt" : "en", end);
 const plans = pt ? [
-  ["Conversa inicial", "15 min para entender o problema"],
-  ["Hora técnica", "1 h para resolver uma dúvida pontual"],
-  ["Diagnóstico", "3 h de análise e recomendações"],
-  ["Consultoria estratégica", "8 h para definir prioridades e próximos passos"],
-  ["Projeto personalizado", "Implementação com escopo definido em conjunto"],
+  ["Conversa inicial", "15 min para eu entender o problema"],
+  ["Hora técnica", "1 h para uma dúvida pontual"],
+  ["Diagnóstico", "3 h para olhar o problema e dizer o próximo passo"],
+  ["Consultoria estratégica", "8 h para definir prioridade e próximo passo"],
+  ["Projeto personalizado", "Eu faço com escopo fechado com você"],
 ] : [
-  ["First call", "15 min to understand the issue"],
-  ["Hourly consulting", "1 hour to tackle a specific question"],
-  ["Assessment", "3 hours of analysis and recommendations"],
+  ["First call", "15 min for me to understand the problem"],
+  ["Hourly consulting", "1 hour for one specific question"],
+  ["Assessment", "3 hours to look at the problem and name the next step"],
   ["Strategic consulting", "8 hours to set priorities and next steps"],
-  ["Custom project", "Implementation with a scope we define together"],
+  ["Custom project", "I build it with a scope we agree on first"],
 ];
 ---
 <section id="prices">
   <div>
-    <h2>{pt ? "Quanto custa a consultoria?" : "How much does consulting cost?"}</h2>
-    <p><Offer pt={pt} />{pt ? "Escolha uma modalidade para falar comigo." : "Choose an option to get in touch."}</p>
+    <h2>{pt ? "Preços" : "Prices"}</h2>
+    <p><Offer pt={pt} />{pt ? "Escolha uma opção e me chama." : "Choose an option and message me."}</p>
   </div>
   <div>
     {plans.map(([name, detail], i) => (

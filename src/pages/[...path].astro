@@ -82,21 +82,21 @@ const key = pt
   : import.meta.env.PUBLIC_FORM_EN;
 const role = t("Engenheiro Full Stack Sênior", "Senior Full Stack Engineer");
 const pitch = t(
-  "Sou Melky Fernandes, engenheiro de software com mais de 11 anos de experiência. Desenvolvo soluções sob medida, automatizo processos e conecto sistemas para simplificar a operação da sua empresa.",
-  "I am Melky Fernandes, a software engineer with over 11 years of experience. I build custom software, automate workflows and connect systems to simplify your day-to-day operations.",
+  "Eu sou Melky Fernandes. Trabalho com software há mais de 11 anos. Eu faço sistemas sob medida, automatizo tarefas e conecto ferramentas que hoje não conversam.",
+  "I am Melky Fernandes. I have worked with software for over 11 years. I build custom systems, automate manual work and connect tools that do not talk to each other.",
 );
 const pageTitle = articleData ? `${articleData.title} | Melky Fernandes | Melky.tech` : Astro.url.pathname === "/pt/artigos/" ? "Artigos técnicos | Melky Fernandes | Melky.tech" : `${consulting ? consultingTitle : data?.name || "Melky Fernandes"} | ${role} | Melky.tech`;
 const homeDescription = t(
-  "Melky Fernandes é Engenheiro Full Stack Sênior com experiência em AWS, DevSecOps, automação e sistemas distribuídos para produtos digitais confiáveis.",
-  "Melky Fernandes is a Senior Full Stack Engineer experienced in AWS, DevSecOps, automation and distributed systems for reliable digital products.",
+  "Eu sou Melky Fernandes, engenheiro full stack sênior. Trabalho com AWS, DevSecOps, automação e sistemas distribuídos há mais de 11 anos.",
+  "I am Melky Fernandes, a senior full stack engineer. I work with AWS, DevSecOps, automation and distributed systems.",
 );
 const consultingDescription = t(
-  "Consultoria de software para automatizar processos, integrar sistemas e fortalecer aplicações na AWS com arquitetura, segurança e operação confiável.",
-  "Software consulting to automate workflows, integrate systems and strengthen AWS applications through architecture, security and reliable operations.",
+  "Eu ajudo empresas a automatizar tarefas, conectar sistemas e cuidar da AWS com segurança. Começo pelo problema atual e por uma entrega pequena.",
+  "I help companies automate manual work, connect systems and run AWS with better security. I start with the current problem and a small delivery.",
 );
 const pageDescription =
   articleData?.description ||
-  (Astro.url.pathname === "/pt/artigos/" ? "Artigos técnicos de Melky Fernandes sobre arquitetura, AWS, sistemas distribuídos, segurança e decisões de engenharia em projetos reais." : "") ||
+  (Astro.url.pathname === "/pt/artigos/" ? "Eu escrevo sobre arquitetura, AWS, sistemas distribuídos e segurança a partir de projetos que eu fiz." : "") ||
   data?.description ||
   data?.summary ||
   (consulting ? consultingDescription : homeDescription);
@@ -366,7 +366,7 @@ const certs = [
       ) : Astro.url.pathname === "/pt/artigos/" ? (
         <section>
           <h1>Artigos técnicos</h1>
-          <p>Decisões de arquitetura, segurança e sistemas distribuídos a partir de projetos reais.</p>
+          <p>Eu escrevo a partir de projetos que eu fiz. Sem teoria solta.</p>
           <div class="projects">
             {articles.map(({ frontmatter: a }) => (
               <a class="project" href={"/pt/artigos/" + a.slug + "/"}>
@@ -407,7 +407,7 @@ const certs = [
             GitHub
           </a>
           <div class="case-contact">
-            <h2>{t("Tem um desafio parecido?", "Facing a similar challenge?")}</h2>
+            <h2>{t("Você tem um problema parecido?", "Do you have a similar problem?")}</h2>
             <a href={base + t("#contato", "#contact")} data-project-link={data.slug}>
               {t("Conversar sobre um projeto parecido", "Discuss a similar project")}
             </a>
@@ -420,7 +420,7 @@ const certs = [
           <div class="hero">
             <div class="intro">
               <span>Melky Fernandes · {role}</span>
-              <h1>{t("Qual problema da sua empresa podemos resolver com software?", "What problem can we solve for your business with software?")}</h1>
+              <h1>{t("Qual tarefa da sua empresa ainda depende de planilha e retrabalho?", "What work in your company still depends on spreadsheets and rework?")}</h1>
               <p>{pitch}</p>
               <a class="cta" href={t("#contato", "#contact")}>
                 {t("Conversar sobre meu projeto", "Discuss my project")}
@@ -463,7 +463,7 @@ const certs = [
           )}
           {!consulting && (<>
           <section id={path}>
-            <h2>{t("Problemas que resolvi", "Problems I’ve solved")}</h2>
+            <h2>{t("Projetos que eu fiz", "Projects I built")}</h2>
             <div class="projects">
               {list.map(({ frontmatter: f }, i) => (
                 <a class="project" href={base + path + "/" + f.slug + "/"}>
@@ -537,8 +537,8 @@ const certs = [
           <section id={t("competencias", "skills")}>
             <h2>
               {t(
-                "Da interface à infraestrutura",
-                "From interface to infrastructure",
+                "O que eu uso",
+                "What I use",
               )}
             </h2>
             <Stack pt={pt} client:visible={{ rootMargin: "600px" }} />
@@ -580,8 +580,8 @@ const certs = [
                     [
                       t("Minha trajetória", "My journey"),
                       t(
-                        "Comecei em 2013 desenvolvendo aplicativos Android. Na IBM, trabalhei com integrações em Java. Na Planerio, passei a desenvolver interfaces em React e a automatizar a infraestrutura na AWS.",
-                        "I started building Android apps in 2013. At IBM I worked on Java integrations. At Planerio I built React interfaces and automated AWS infrastructure.",
+                        "Eu comecei em 2013 com apps Android. Na IBM, trabalhei com integrações em Java. Na Planerio, fiz interfaces em React e automatizei infraestrutura na AWS.",
+                        "I started with Android apps in 2013. At IBM, I worked on Java integrations. At Planerio, I built React interfaces and automated AWS infrastructure.",
                       ),
                     ],
                     [
@@ -594,8 +594,8 @@ const certs = [
                     [
                       t("Princípios de engenharia", "Engineering principles"),
                       t(
-                        "Prefiro soluções simples, entregas pequenas e infraestrutura versionada.",
-                        "I favor simple solutions, small releases and versioned infrastructure.",
+                        "Eu prefiro solução simples, entrega pequena e infraestrutura em código.",
+                        "I prefer simple solutions, small releases and infrastructure in code.",
                       ),
                     ],
                   ].map(([label, text], i) => (
@@ -607,7 +607,7 @@ const certs = [
                 </div>
                 <a class="blue" href={t("#contato", "#contact")}>
                   <h3>
-                    {t("Aberto a novas colaborações", "Open to collaborations")}
+                    {t("Posso ajudar no seu projeto", "I can help with your project")}
                   </h3>
                   {t(
                     "Projetos remotos e freelance, no Brasil e no exterior.",
@@ -640,13 +640,13 @@ const certs = [
           </section>
           </>)}
           <section id={t("contato", "contact")}>
-            <h2>{t("Qual é o seu desafio?", "What’s your challenge?")}</h2>
+            <h2>{t("Me conta o problema", "Tell me the problem")}</h2>
             <div class="duo">
               <div>
                 <p>
                   {t(
-                    "Conte como sua equipe trabalha hoje, onde perde tempo e o que gostaria de mudar. Trabalho remotamente com empresas do Brasil e do exterior.",
-                    "Tell me how your team works today, where you lose time and what you’d like to change. I work remotely with companies in Brazil and abroad.",
+                    "Me conta como sua equipe trabalha hoje. Onde perde tempo? O que você quer mudar? Eu trabalho remoto com empresas do Brasil e de fora.",
+                    "Tell me how your team works today. Where do you lose time? What do you want to change? I work remotely with companies in Brazil and abroad.",
                   )}
                 </p>
                 <p>
