@@ -2,8 +2,8 @@
 name: Colabora
 slug: colabora
 tech: React · Tiptap · Yjs · FastAPI
-summary: How can people keep editing while documents are being processed?
-description: Real-time collaborative editor built with React, Tiptap, Yjs and FastAPI, separating WebSocket synchronization from document processing.
+summary: I separated real-time editing from heavy document processing.
+description: I built Colabora with React, Tiptap, Yjs and FastAPI. Real-time sync stays apart from document processing, search and authorization.
 order: 2
 flowTitle: Real-time editing
 flow: [Tiptap, Yjs, WebSocket, Hocuspocus]
@@ -13,27 +13,27 @@ flow: [Tiptap, Yjs, WebSocket, Hocuspocus]
 
 ## Problem
 
-Real-time collaborative editing and heavy document processing have opposite profiles. Synchronization must respond in milliseconds and tolerate simultaneous changes. Conversion, indexing and AI work can take longer and consume far more CPU and memory.
+Real-time editing has to answer fast. Document conversion, indexing and AI work can take longer. They also use more CPU and memory.
 
-Mixing both traffic types in one service creates a predictable bottleneck: a heavy task starts competing with the WebSocket that keeps editing responsive.
+I did not want both jobs in one service. A heavy task would compete with the WebSocket. Then editing would feel slow.
 
-## Architecture
+## What I built
 
-Colabora, also called Nyx Platform, is a proof of concept with a dual-stack architecture. On the frontend, React and Tiptap provide the editor. Yjs represents the document as a CRDT and merges changes from multiple participants without relying on a central lock.
+Colabora, also called Nyx Platform, is a proof of concept. I used React and Tiptap for the editor. Yjs keeps the document as a CRDT. It merges changes from many people without a central lock.
 
-Real-time traffic goes directly to Hocuspocus over WebSocket, with Redis planned for pub/sub and horizontal scaling. The Python FastAPI service stays out of that path: it receives REST requests for processing and conversion and never proxies WebSocket traffic.
+Real-time traffic goes to Hocuspocus over WebSocket. I planned Redis for pub/sub and horizontal scale. FastAPI stays out of this path. It receives REST requests for processing and conversion.
 
-The data and AI layer separates responsibilities: MySQL for final state and business data, OpenSearch for vector search and RAG, and Cerbos for ABAC authorization.
+I split the data layer too. MySQL keeps final state and business data. OpenSearch handles vector search and RAG. Cerbos handles ABAC authorization.
 
-## Engineering decisions
+## Decisions
 
-The central rule is simple: FastAPI never proxies real-time traffic. That keeps the critical path short and lets synchronization and processing scale independently.
+My rule is simple. FastAPI never proxies real-time traffic. This keeps the critical path short. Sync and processing can scale apart.
 
-Another decision is to treat authorization as policy outside business code. With Cerbos, ABAC rules can evolve without scattering permission conditionals across every endpoint.
+I also kept authorization as policy outside business code. With Cerbos, I can change ABAC rules without adding permission checks to every endpoint.
 
 ## Current state
 
-This is a proof of concept, not a production product. Its value is the explicit separation of responsibilities and the documented boundaries between CRDT, API, persistence, search and authorization.
+This is a proof of concept. It is not a production product. The value for me is the clear split between CRDT, API, persistence, search and authorization.
 
 ## Stack
 

@@ -2,8 +2,8 @@
 name: Awesome Download Manager
 slug: awesome-download-manager
 tech: Tauri · Rust · React · SQLite
-summary: Como controlar o uso de banda sem perder o histórico de downloads?
-description: Gerenciador de downloads em Tauri, Rust e React com limite de banda por token bucket, histórico em SQLite e retomada controlada de transferências.
+summary: Eu fiz um gerenciador de downloads que limita a banda e guarda o histórico.
+description: Eu fiz este gerenciador com Tauri, Rust e React. Ele limita a banda com token bucket e guarda o histórico de transferências no SQLite.
 order: 8
 flowTitle: Gravação de um bloco
 flow: [Bloco recebido, Token Bucket, Arquivo]
@@ -11,10 +11,12 @@ flow: [Bloco recebido, Token Bucket, Arquivo]
 
 {/* github.com/melkyfb/awesome-download-manager @ d4c81df src-tauri/src/download/engine.rs, src-tauri/src/download/speed.rs */}
 
-## Solução
+## O que eu fiz
 
-O aplicativo reúne transferências por HTTP, HTTPS e FTP em uma interface React. O núcleo em Rust gerencia os downloads e o SQLite mantém o histórico entre sessões.
+Eu juntei transferências HTTP, HTTPS e FTP em uma interface React. O Rust cuida dos downloads. O SQLite guarda o histórico entre sessões.
 
-## Decisão técnica
+## Decisão
 
-O Token Bucket repõe créditos em bytes conforme a taxa configurada. Se faltam créditos para o bloco recebido, o aplicativo espera antes de gravá-lo. Isso permite rajadas curtas. A velocidade efetiva também depende da conexão e do servidor.
+Eu usei token bucket para limitar a banda. O bucket recebe créditos em bytes na taxa que eu configuro. Se um bloco precisa de mais créditos do que eu tenho, o app espera antes de gravar.
+
+Isso permite rajadas curtas. Não controla a velocidade real sozinho. A conexão e o servidor também contam.

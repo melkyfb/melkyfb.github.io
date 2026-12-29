@@ -2,8 +2,8 @@
 name: Awesome Download Manager
 slug: awesome-download-manager
 tech: Tauri · Rust · React · SQLite
-summary: How can a download manager limit bandwidth and retain transfer history?
-description: Download manager built with Tauri, Rust and React, using token-bucket bandwidth limits, SQLite history and controlled transfer resumption.
+summary: I built a download manager that limits bandwidth and keeps the transfer history.
+description: I built this download manager with Tauri, Rust and React. It limits bandwidth with a token bucket and keeps transfer history in SQLite.
 order: 8
 flowTitle: Writing a chunk
 flow: [Incoming chunk, Token Bucket, File]
@@ -11,10 +11,12 @@ flow: [Incoming chunk, Token Bucket, File]
 
 {/* github.com/melkyfb/awesome-download-manager @ d4c81df src-tauri/src/download/engine.rs, src-tauri/src/download/speed.rs */}
 
-## Solution
+## What I built
 
-The React interface brings HTTP, HTTPS and FTP transfers together. Rust handles downloads and SQLite keeps the history across sessions.
+I put HTTP, HTTPS and FTP transfers in one React interface. Rust handles the downloads. SQLite keeps the history between sessions.
 
-## Engineering decision
+## Decision
 
-The token bucket replenishes byte credits at the configured rate. If the incoming chunk needs more credits than are available, the app waits before writing it. This allows short bursts. Actual throughput also depends on the connection and server.
+I used a token bucket to limit bandwidth. The bucket gets byte credits at the rate I set. If a chunk needs more credits than I have, the app waits before writing it.
+
+This allows short bursts. It does not control the real speed alone. The connection and the server still matter.

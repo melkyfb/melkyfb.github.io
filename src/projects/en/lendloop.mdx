@@ -3,8 +3,8 @@ name: LendLoop
 slug: lendloop
 repo: LendLoop
 tech: Next.js · Clerk · Convex · n8n · TypeScript
-summary: How can neighbors lend tools without exposing owner data or losing track of overdue loans?
-description: LendLoop is a secure tool-lending case study with Next.js, Clerk, Convex and n8n, covering RBAC, signed webhooks and idempotent reminders.
+summary: I built a tool library where neighbors can lend without exposing owner data.
+description: I built LendLoop with Next.js, Clerk, Convex and n8n. It has RBAC, signed webhooks, idempotent reminders and a public synthetic demo.
 order: 0
 flowTitle: Loan lifecycle
 flow: [Public catalog, Clerk, Convex, n8n]
@@ -14,43 +14,59 @@ flow: [Public catalog, Clerk, Convex, n8n]
 
 ## Problem
 
-A neighborhood tool library looks simple until identity, competing requests and reminders enter the flow. Guests need enough information to browse, but not owner details. Members need to request, approve, decline and return tools without another member taking over their listings. Automation must notify people without sending duplicates when a webhook or scheduled job retries.
+A tool library looks simple at first. Then I have to handle identity, competing requests and overdue reminders.
 
-## Product flow
+Guests need to browse. They do not need owner details. Members need to request, approve, decline and return tools. Automation needs to send mail without duplicates when a job retries.
 
-The public catalog exposes only the tool name, category and availability needed for discovery. Signed-in members can list tools, request a date range, review incoming requests and confirm returns. Owners decide who borrows their tools. Administrators can moderate listings, inspect loans and mark trusted lenders, without gaining the right to approve loans on someone else's behalf.
+## What I built
 
-The public demo is intentionally credential-free and uses synthetic records in browser storage. The live mode uses the same interface with Clerk authentication, Convex state and n8n automation.
+The public catalog shows only tool name, category and availability. Signed-in members can list tools, request dates, review incoming requests and confirm returns.
+
+The owner decides who borrows each tool. Admins can moderate listings and inspect loans. They cannot approve a loan for someone else.
+
+The public demo has no credentials. It uses synthetic records in browser storage. Live mode uses the same interface with Clerk, Convex and n8n.
 
 ## Architecture
 
-Next.js App Router renders the catalog, tool pages and dashboards. Clerk owns identity. Convex owns users, listings, loans, events, delivery claims and automation outcomes, with reactive queries keeping borrower and lender views current.
+I used Next.js App Router for the catalog, tool pages and dashboards. Clerk handles identity. Convex keeps users, listings, loans, events, delivery claims and automation results.
 
-Loan transitions append history and queue delivery records inside the Convex transaction. Network calls happen after commit, so an email failure cannot roll back or corrupt the loan. Approval reserves the tool and declines competing pending requests atomically.
+Loan changes write history and queue delivery in the same Convex transaction. Network calls happen after commit. If email fails, the loan stays intact.
 
-Three n8n workflows handle request notifications, daily overdue reminders and normalized error reporting. Mailpit captures mail in the development setup, keeping the loan flow testable without sending messages to real people.
+Approval reserves the tool and declines competing pending requests in one transaction.
+
+I made three n8n workflows. One sends request notifications. One sends daily overdue reminders. One reports errors in a clean format. Mailpit captures mail in development, so I do not send test mail to real people.
 
 ## Security and privacy
 
-Authorization is enforced in Convex functions, not only in the interface. Guests receive a reduced catalog projection. Members can edit only their own listings and decide only requests for their own tools. Admin moderation is separate from loan ownership.
+I enforce authorization in Convex functions. I do not trust the interface alone. Guests get a smaller catalog view. Members edit only their own listings. They decide only requests for their own tools.
 
-Live lending requires a verified primary email. Convex resolves identity from the Clerk subject instead of trusting member IDs supplied by the browser. Public listings avoid owner contact details, and free-text validation blocks obvious contact patterns.
+Live lending needs a verified primary email. Convex gets identity from the Clerk subject. It does not trust a member ID from the browser.
 
-Automation callbacks use HMAC-SHA256 over the timestamp and exact request body, with a bounded replay window. Atomic claims bind each notification or daily reminder to a loan, making retries idempotent. Secrets stay in environment configuration, outside source code and exported workflow JSON.
+Public listings do not show owner contact details. I also block obvious contact patterns in free text.
 
-## Reliability decisions
+Automation callbacks use HMAC-SHA256 over the timestamp and exact body. I use a short replay window. Atomic claims bind each notification or daily reminder to one loan. Retries stay idempotent.
 
-Delivery is treated as an unreliable side effect, not as part of the loan transaction. Claims have leases, transient failures retry, stale jobs are requeued and ambiguous mail acceptance is left for review instead of being marked as sent without evidence.
+Secrets stay in environment config. They are not in source code or exported workflow JSON.
 
-The reminder flow claims one reminder per loan per UTC date before sending. Running it twice produces one reminder and one counter increment. Error workflows write sanitized outcomes back to Convex so failures remain visible in Admin.
+## Reliability
+
+I treat email as a side effect. It is not part of the loan transaction. Claims have leases. Short failures retry. Stale jobs go back to the queue.
+
+If I cannot prove mail was accepted, I leave it for review. I do not mark it as sent without evidence.
+
+The reminder flow claims one reminder per loan per UTC date before sending. If I run it twice, I get one reminder and one counter increment.
 
 ## Verification
 
-The repository includes 29 automated behavior tests and seven Playwright browser tests covering competing approvals, role restrictions, returns, reminder overlap, responsive layouts, keyboard navigation and reduced motion. The walkthrough shows the complete borrower, lender and admin journey with synthetic identities.
+I have 29 behavior tests and seven Playwright tests. They cover competing approvals, role limits, returns, reminder overlap, responsive layouts, keyboard use and reduced motion.
 
-## Current state and trade-offs
+The walkthrough shows the borrower, lender and admin flow with synthetic identities.
 
-LendLoop is a complete single-community application and engineering case study, not a public production service. The public demo deliberately avoids credentials and personal data. A production deployment would still need a real mail provider, edge rate limiting, retention rules, account-revocation handling and operational monitoring.
+## Current state and limits
+
+LendLoop is a complete app for one community. It is not a public production service. The public demo avoids credentials and personal data on purpose.
+
+For production, I still need a real mail provider, edge rate limiting, retention rules, account revocation handling and monitoring.
 
 ## Stack
 

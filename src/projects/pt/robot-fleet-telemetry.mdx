@@ -2,8 +2,8 @@
 name: Robot Fleet Telemetry
 slug: robot-fleet-telemetry
 tech: AWS IoT Core · Terraform · TypeScript
-summary: Como manter uma frota sincronizada quando a conexão cai?
-description: Telemetria de frota robótica com AWS IoT Core, SQS, Lambda e DynamoDB, usando idempotência e Device Shadow para tolerar quedas de conexão.
+summary: Eu fiz telemetria de robôs para rede que cai e volta.
+description: Eu fiz telemetria de robôs com AWS IoT Core, SQS, Lambda e DynamoDB. QoS 1 e escrita idempotente lidam com queda e mensagem repetida.
 order: 0
 flowTitle: Ingestão da telemetria
 flow: [Robôs, AWS IoT Core, SQS, Lambda, DynamoDB]
@@ -13,25 +13,33 @@ flow: [Robôs, AWS IoT Core, SQS, Lambda, DynamoDB]
 
 ## Problema
 
-Uma frota de robôs em rede instável não se comporta como uma aplicação web comum. O equipamento pode ficar offline por horas, reconectar em rajada e reenviar mensagens. Ao mesmo tempo, a credencial de cada dispositivo vive fora do perímetro da nuvem e precisa ter escopo mínimo.
+Uma frota de robôs em rede ruim não é um app web normal. Um robô pode ficar offline por horas. Depois ele volta e manda muita mensagem de uma vez. Pode mandar a mesma mensagem de novo.
 
-O projeto é um estudo reproduzível desse cenário, com robôs Franka FR3 simulados e infraestrutura provisionada inteiramente com Terraform. Nada é configurado manualmente no console da AWS.
+A credencial de cada dispositivo também vive fora da nuvem. Eu preciso manter o escopo dela pequeno.
 
-## Arquitetura
+## O que eu fiz
 
-Cada robô publica telemetria por MQTT sobre TLS mútuo, com certificado X.509 próprio. O AWS IoT Core mantém o registro de dispositivos e aplica política restrita ao nome da Thing conectada. Uma regra de IoT envia as mensagens para o SQS, que absorve picos e separa a ingestão do processamento.
+Eu fiz um estudo com robôs Franka FR3 simulados. Eu subi a infraestrutura AWS com Terraform. Não configurei na mão no console da AWS.
 
-A Lambda de ingestão, em TypeScript e Node.js 22, valida o contrato com Zod antes de gravar no DynamoDB. Mensagens que falham repetidamente vão para uma dead-letter queue, onde podem ser inspecionadas e reprocessadas em vez de desaparecer.
+Cada robô manda telemetria por MQTT com TLS mútuo. Cada um tem seu certificado X.509. O AWS IoT Core guarda o registro de dispositivos. A política dele é limitada ao nome da Thing conectada.
 
-## Decisões técnicas
+Uma regra de IoT manda as mensagens para o SQS. O SQS absorve picos. Também separa ingestão de processamento.
 
-A entrega usa QoS 1, ou seja, pelo menos uma vez. Em vez de perseguir entrega exatamente uma vez, o consumidor é idempotente: uma gravação condicional impede que a mesma leitura do mesmo robô no mesmo instante sobrescreva o dado já persistido.
+Minha Lambda em TypeScript roda em Node.js 22. Ela checa o contrato com Zod antes de gravar no DynamoDB. Mensagem que continua falhando vai para uma dead-letter queue. Eu consigo olhar e reprocessar lá.
 
-Comandos da nuvem para o dispositivo usam Device Shadow. Se o robô estiver offline, o estado desejado permanece registrado e ele converge para esse estado ao reconectar. O DynamoDB usa TTL de 30 dias para limitar retenção da telemetria de estudo.
+## Decisões
+
+Eu usei QoS 1. Isso quer dizer pelo menos uma vez. Eu não corri atrás de entrega exatamente uma vez. Eu fiz o consumidor idempotente.
+
+Uma gravação condicional impede que a mesma leitura, do mesmo robô e no mesmo instante, troque o dado já salvo. Para comandos, eu usei Device Shadow. Se o robô está offline, o estado desejado fica salvo. Ele alcança esse estado quando reconecta.
+
+O DynamoDB tem TTL de 30 dias. Eu só preciso da telemetria de estudo por um tempo limitado.
 
 ## Estado atual
 
-O pipeline foi implantado e verificado contra uma conta AWS real. O repositório registra testes unitários do serviço de ingestão e do simulador, além de script de verificação que consulta a conta implantada. Limites conhecidos também estão documentados, incluindo cenários ainda não exercitados ao vivo, como destruição completa da infraestrutura e ciclo longo de queda e reconexão.
+Eu subi o pipeline e chequei em uma conta AWS real. O repositório tem testes unitários da ingestão e do simulador. Também tem um script de verificação da conta implantada.
+
+Eu não testei tudo ao vivo. Destruição completa da infraestrutura e um ciclo longo de queda e reconexão ainda estão na minha lista.
 
 ## Stack
 

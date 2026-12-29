@@ -2,8 +2,8 @@
 name: Robot Fleet Telemetry
 slug: robot-fleet-telemetry
 tech: AWS IoT Core · Terraform · TypeScript
-summary: How can a fleet stay in sync across connection drops?
-description: Robot fleet telemetry with AWS IoT Core, SQS, Lambda and DynamoDB, using idempotent writes and Device Shadow to tolerate connection drops.
+summary: I built robot telemetry for networks that drop and come back.
+description: I built robot telemetry with AWS IoT Core, SQS, Lambda and DynamoDB. QoS 1 and idempotent writes handle drops and repeated messages.
 order: 1
 flowTitle: Telemetry ingestion
 flow: [Robots, AWS IoT Core, SQS, Lambda, DynamoDB]
@@ -13,25 +13,33 @@ flow: [Robots, AWS IoT Core, SQS, Lambda, DynamoDB]
 
 ## Problem
 
-A robot fleet on an unreliable network does not behave like a typical web application. Equipment can stay offline for hours, reconnect in bursts and resend messages. At the same time, each device credential lives outside the cloud perimeter and needs the smallest possible scope.
+A robot fleet on a bad network is not a normal web app. A robot can stay offline for hours. Then it comes back and sends many messages at once. It may send the same message again.
 
-This project is a reproducible study of that scenario, with simulated Franka FR3 robots and infrastructure provisioned entirely with Terraform. Nothing is configured manually in the AWS console.
+Each device credential also lives outside the cloud. I need to keep its scope small.
 
-## Architecture
+## What I built
 
-Each robot publishes telemetry over MQTT with mutual TLS and its own X.509 certificate. AWS IoT Core keeps the device registry and applies a policy scoped to the connected Thing name. An IoT rule sends messages to SQS, which absorbs bursts and separates ingestion from processing.
+I made a study with simulated Franka FR3 robots. I provisioned the AWS infrastructure with Terraform. I did not set it up by hand in the AWS console.
 
-The TypeScript ingestion Lambda, running on Node.js 22, validates the contract with Zod before writing to DynamoDB. Messages that fail repeatedly move to a dead-letter queue, where they can be inspected and reprocessed instead of disappearing.
+Each robot sends telemetry over MQTT with mutual TLS. Each one has its own X.509 certificate. AWS IoT Core keeps the device registry. Its policy is scoped to the connected Thing name.
 
-## Engineering decisions
+An IoT rule sends messages to SQS. SQS absorbs bursts. It also separates ingestion from processing.
 
-Delivery uses QoS 1, meaning at least once. Instead of pursuing exactly-once delivery, the consumer is idempotent: a conditional write prevents the same reading from the same robot at the same timestamp from overwriting persisted data.
+My TypeScript Lambda runs on Node.js 22. It checks the contract with Zod before writing to DynamoDB. Messages that keep failing go to a dead-letter queue. I can inspect and reprocess them there.
 
-Cloud-to-device commands use Device Shadow. If a robot is offline, the desired state remains stored and the robot converges to it after reconnecting. DynamoDB uses a 30-day TTL to bound retention for this study telemetry.
+## Decisions
+
+I used QoS 1. That means at least once. I did not chase exactly-once delivery. I made the consumer idempotent instead.
+
+A conditional write stops the same reading from the same robot at the same time from replacing saved data. For commands, I used Device Shadow. If a robot is offline, the desired state stays saved. The robot catches up when it reconnects.
+
+DynamoDB has a 30-day TTL. I only need study telemetry for a limited time.
 
 ## Current state
 
-The pipeline has been deployed and verified against a real AWS account. The repository records unit tests for the ingestion service and simulator, plus a verification script that queries the deployed account. Known limits are also documented, including scenarios not yet exercised live, such as full infrastructure teardown and a long drop-and-reconnect cycle.
+I deployed the pipeline and checked it against a real AWS account. The repo has unit tests for ingestion and the simulator. It also has a verification script for the deployed account.
+
+I have not tested everything live. Full infrastructure teardown and a long drop-and-reconnect cycle are still on my list.
 
 ## Stack
 

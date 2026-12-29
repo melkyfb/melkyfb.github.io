@@ -2,8 +2,8 @@
 name: Job Hunter
 slug: job-hunter
 tech: Tauri · TypeScript · Python
-summary: How can one desktop app support manual and automated job searches?
-description: Desktop app built with Tauri, TypeScript and Python that combines manual and automated job search with profiles, caching and controlled refresh.
+summary: I built a desktop app to search jobs by hand and with automation.
+description: I built this desktop app with Tauri, TypeScript and Python. It keeps my profile, job searches and cached results in one place.
 order: 6
 flowTitle: Manual search without a forced refresh
 flow: [Search, Python, Profile, Cache]
@@ -11,10 +11,12 @@ flow: [Search, Python, Profile, Cache]
 
 {/* github.com/melkyfb/job-hunter @ 7fc1572 src-tauri/src/lib.rs, backend/app/routers/jobs.py */}
 
-## Solution
+## What I built
 
-Job Hunter brings together a professional profile, job listings and automated searches. Separate views let users explore openings and configure automation.
+I put my professional profile, job listings and automated searches in one desktop app. I can explore openings in one view and set up automation in another.
 
-## Engineering decision
+## Decision
 
-Tauri starts a local Python service. After loading the profile, the service checks for cached results matching the query, location and result limit. A match completes the search without contacting external sources again.
+Tauri starts a local Python service. The service loads my profile first. Then it checks the cache for the same query, location and result limit.
+
+If I already have that result, the search ends there. I do not call the external sources again.

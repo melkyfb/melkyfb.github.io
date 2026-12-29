@@ -2,8 +2,8 @@
 name: Hermes
 slug: hermes-cloud-infra
 tech: AWS CDK · ECS Fargate
-summary: How do two services share a private network?
-description: Hermes infrastructure on AWS using CDK and ECS Fargate, organizing services on a private network with reproducible, low-exposure deployment.
+summary: I put two agent services on AWS without exposing both to the internet.
+description: I built Hermes on AWS with CDK and ECS Fargate. The proxy and messaging agent run apart on a private network with OIDC deploys.
 order: 5
 ---
 
@@ -11,27 +11,27 @@ order: 5
 
 ## Problem
 
-AI agents need access to model providers and messaging channels without exposing every service directly to the internet. When the proxy, gateway and state are mixed together, a simple update requires redeploying everything and expands the attack surface.
+My agents need model providers and messaging channels. I do not want every service open to the internet. If I mix proxy, gateway and state, one small update means I redeploy everything.
 
-Hermes organizes this infrastructure on AWS with a private network, reproducible deployment and separation between the OpenAI-compatible proxy and the messaging agent.
+## What I built
 
-## Architecture
+I organized Hermes on AWS with CDK. The stacks run in order: VPC, EFS, ECR and ECS. The services run on ECS Fargate in a private VPC in eu-central-1.
 
-The repository uses AWS CDK in ordered stacks for VPC, EFS, ECR and ECS. Services run on ECS Fargate inside a private VPC in eu-central-1. FreeLLMAPI is reachable only inside the VPC through Service Connect, using the service's internal address.
+FreeLLMAPI is only reachable inside the VPC. I use Service Connect and the internal service address. I publish images to ECR with thin Dockerfiles.
 
-Images are republished to dedicated ECR repositories through thin Dockerfiles. GitHub Actions pipelines deploy per target, using OIDC trust to AWS instead of long-lived static keys in CI.
+GitHub Actions deploys each target. I use OIDC trust to AWS. I do not keep long-lived static keys in CI.
 
-Secrets live in AWS Secrets Manager. Persistent agent state uses EFS, so tasks can restart without losing the configured session.
+Secrets stay in AWS Secrets Manager. Agent state stays on EFS. A task can restart without losing the configured session.
 
-## Engineering decisions
+## Decisions
 
-The proxy and agent are separate ECS services in private subnets. A new proxy version can roll out without redeploying the agent, and each service receives only the permissions and connections it needs.
+I split the proxy and the agent into two ECS services. They run in private subnets. I can ship a new proxy without redeploying the agent.
 
-Deploy order is also explicit: OIDC trust first, then ECR, then the remaining stacks. That resolves the first-provisioning problem where ECS needs images that do not exist yet.
+Deploy order is explicit. OIDC trust first. ECR second. Then the other stacks. This fixes the first run, when ECS needs images that do not exist yet.
 
 ## Current state and limits
 
-The repository documents pending hardening: replacing broad deploy-role permissions with a least-privilege policy, enabling GuardDuty, AWS Config and alarms, and pinning images by digest. Those items are next steps, not controls already deployed.
+I still have hardening to do. I need a least-privilege deploy policy. I also need GuardDuty, AWS Config, alarms and images pinned by digest. These are next steps. I have not deployed them yet.
 
 ## Stack
 

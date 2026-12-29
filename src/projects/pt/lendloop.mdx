@@ -3,8 +3,8 @@ name: LendLoop
 slug: lendloop
 repo: LendLoop
 tech: Next.js · Clerk · Convex · n8n · TypeScript
-summary: Como vizinhos podem emprestar ferramentas sem expor dados do dono ou perder o controle de atrasos?
-description: LendLoop é um estudo de caso de empréstimo de ferramentas com Next.js, Clerk, Convex e n8n, RBAC, webhooks assinados e lembretes idempotentes.
+summary: Eu fiz uma biblioteca de ferramentas sem expor dados do dono.
+description: Eu fiz o LendLoop com Next.js, Clerk, Convex e n8n. Ele tem RBAC, webhooks assinados, lembretes idempotentes e demo pública sintética.
 order: 3
 flowTitle: Ciclo do empréstimo
 flow: [Catálogo público, Clerk, Convex, n8n]
@@ -14,43 +14,59 @@ flow: [Catálogo público, Clerk, Convex, n8n]
 
 ## Problema
 
-Uma biblioteca comunitária de ferramentas parece simples até identidade, solicitações concorrentes e lembretes entrarem no fluxo. Visitantes precisam descobrir o que existe, mas não devem ver dados do dono. Membros precisam solicitar, aprovar, recusar e devolver sem que outra pessoa assuma seus anúncios. A automação precisa avisar sem duplicar mensagens quando um webhook ou job agendado tenta de novo.
+Uma biblioteca de ferramentas parece simples no começo. Depois eu preciso lidar com identidade, pedidos concorrentes e lembrete de atraso.
 
-## Fluxo do produto
+Visitante precisa navegar. Não precisa ver dado do dono. Membro precisa pedir, aprovar, recusar e devolver. A automação precisa mandar e-mail sem duplicar quando um job tenta de novo.
 
-O catálogo público expõe apenas nome, categoria e disponibilidade necessários para descoberta. Membros autenticados podem anunciar ferramentas, solicitar um período, revisar pedidos recebidos e confirmar devoluções. O dono decide quem pega cada ferramenta. Administradores podem moderar anúncios, inspecionar empréstimos e marcar emprestadores confiáveis, sem ganhar o direito de aprovar empréstimos em nome de outra pessoa.
+## O que eu fiz
 
-A demo pública não pede credenciais e usa registros sintéticos no armazenamento do navegador. O modo live usa a mesma interface com autenticação Clerk, estado no Convex e automação no n8n.
+O catálogo público mostra só nome, categoria e disponibilidade da ferramenta. Membro logado pode anunciar ferramenta, pedir datas, ver pedidos recebidos e confirmar devolução.
+
+O dono decide quem pega cada ferramenta. Admin pode moderar anúncio e olhar empréstimo. Não pode aprovar empréstimo no lugar de outra pessoa.
+
+A demo pública não pede credencial. Ela usa dados sintéticos no navegador. O modo live usa a mesma interface com Clerk, Convex e n8n.
 
 ## Arquitetura
 
-O Next.js App Router renderiza catálogo, páginas de ferramentas e painéis. O Clerk cuida da identidade. O Convex guarda usuários, anúncios, empréstimos, eventos, claims de entrega e resultados da automação, com consultas reativas mantendo as visões de quem pede e de quem empresta atualizadas.
+Eu usei Next.js App Router no catálogo, páginas de ferramenta e painéis. O Clerk cuida da identidade. O Convex guarda usuários, anúncios, empréstimos, eventos, claims de entrega e resultados da automação.
 
-As transições do empréstimo gravam histórico e enfileiram entregas dentro da transação do Convex. As chamadas de rede acontecem depois do commit, então uma falha de e-mail não desfaz nem corrompe o empréstimo. A aprovação reserva a ferramenta e recusa solicitações concorrentes de forma atômica.
+Mudança no empréstimo grava histórico e enfileira entrega na mesma transação do Convex. Chamada de rede vem depois do commit. Se o e-mail falha, o empréstimo fica intacto.
 
-Três workflows do n8n cuidam de notificações, lembretes diários de atraso e relatório normalizado de erros. O Mailpit captura mensagens no ambiente de desenvolvimento, permitindo testar o fluxo sem enviar e-mail para pessoas reais.
+Aprovar reserva a ferramenta e recusa pedidos concorrentes em uma transação só.
+
+Eu fiz três workflows no n8n. Um manda aviso de pedido. Um manda lembrete diário de atraso. Um reporta erro em formato limpo. O Mailpit captura e-mail em desenvolvimento, então eu não mando teste para pessoa real.
 
 ## Segurança e privacidade
 
-A autorização é aplicada nas funções do Convex, não apenas na interface. Visitantes recebem uma projeção reduzida do catálogo. Membros editam apenas os próprios anúncios e decidem apenas pedidos das próprias ferramentas. A moderação administrativa é separada da propriedade do empréstimo.
+Eu aplico autorização nas funções do Convex. Não confio só na interface. Visitante recebe uma visão menor do catálogo. Membro edita só o próprio anúncio. Ele decide só pedido da própria ferramenta.
 
-No modo live, emprestar e solicitar exigem e-mail principal verificado. O Convex resolve a identidade pelo subject do Clerk, sem confiar em IDs de membro enviados pelo navegador. Os anúncios públicos evitam contato do dono, e a validação de texto livre bloqueia padrões óbvios de contato.
+No modo live, emprestar precisa de e-mail principal verificado. O Convex pega a identidade pelo subject do Clerk. Ele não confia em ID de membro vindo do navegador.
 
-Os callbacks de automação usam HMAC-SHA256 sobre timestamp e corpo exato da requisição, com janela limitada contra replay. Claims atômicos ligam cada notificação ou lembrete diário a um empréstimo, tornando retries idempotentes. Segredos ficam em configuração de ambiente, fora do código e dos JSONs exportados dos workflows.
+Anúncio público não mostra contato do dono. Eu também bloqueio padrão óbvio de contato em texto livre.
 
-## Decisões de confiabilidade
+Callback de automação usa HMAC-SHA256 no timestamp e no corpo exato. Eu uso janela curta contra replay. Claim atômico liga cada aviso ou lembrete diário a um empréstimo. Retry continua idempotente.
 
-A entrega é tratada como efeito colateral não confiável, não como parte da transação do empréstimo. Claims têm lease, falhas transitórias tentam de novo, jobs parados voltam para a fila e aceite ambíguo de e-mail fica para revisão em vez de ser marcado como enviado sem evidência.
+Segredo fica em configuração de ambiente. Não fica no código nem no JSON exportado do workflow.
 
-O fluxo de lembrete reserva um lembrete por empréstimo por data UTC antes de enviar. Rodar duas vezes produz um lembrete e um incremento no contador. Workflows de erro gravam resultados sanitizados no Convex, mantendo falhas visíveis no Admin.
+## Confiabilidade
+
+Eu trato e-mail como efeito colateral. Ele não faz parte da transação do empréstimo. Claim tem lease. Falha curta tenta de novo. Job parado volta para a fila.
+
+Se eu não consigo provar que o e-mail foi aceito, deixo para revisão. Não marco como enviado sem evidência.
+
+O lembrete reserva um envio por empréstimo por data UTC antes de mandar. Se eu rodo duas vezes, sai um lembrete e o contador sobe uma vez.
 
 ## Verificação
 
-O repositório inclui 29 testes automatizados de comportamento e sete testes Playwright cobrindo aprovações concorrentes, restrições por papel, devoluções, sobreposição de lembretes, layouts responsivos, navegação por teclado e movimento reduzido. O walkthrough mostra a jornada completa de quem pede, empresta e administra com identidades sintéticas.
+Eu tenho 29 testes de comportamento e sete testes Playwright. Eles cobrem aprovação concorrente, limite por papel, devolução, lembrete repetido, layout responsivo, teclado e movimento reduzido.
 
-## Estado atual e trade-offs
+O walkthrough mostra o fluxo de quem pede, empresta e administra com identidades sintéticas.
 
-O LendLoop é uma aplicação completa para uma comunidade e um estudo de caso de engenharia, não um serviço público em produção. A demo pública evita credenciais e dados pessoais de propósito. Um deploy de produção ainda precisaria de provedor real de e-mail, rate limiting na borda, regras de retenção, tratamento de revogação de conta e monitoramento operacional.
+## Estado atual e limites
+
+O LendLoop é um app completo para uma comunidade. Não é serviço público em produção. A demo pública evita credencial e dado pessoal de propósito.
+
+Para produção, eu ainda preciso de provedor real de e-mail, rate limiting na borda, regra de retenção, revogação de conta e monitoramento.
 
 ## Stack
 

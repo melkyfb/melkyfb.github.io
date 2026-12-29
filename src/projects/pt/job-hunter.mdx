@@ -2,8 +2,8 @@
 name: Job Hunter
 slug: job-hunter
 tech: Tauri · TypeScript · Python
-summary: Como reunir buscas manuais e automáticas de vagas em um aplicativo desktop?
-description: Aplicativo desktop em Tauri, TypeScript e Python que reúne busca manual e automática de vagas com perfil, cache e atualização controlada.
+summary: Eu fiz um app desktop para buscar vagas na mão e com automação.
+description: Eu fiz este app desktop com Tauri, TypeScript e Python. Ele guarda meu perfil, buscas de vagas e resultados em cache em um lugar só.
 order: 6
 flowTitle: Busca manual sem atualização forçada
 flow: [Busca, Python, Perfil, Cache]
@@ -11,10 +11,12 @@ flow: [Busca, Python, Perfil, Cache]
 
 {/* github.com/melkyfb/job-hunter @ 7fc1572 src-tauri/src/lib.rs, backend/app/routers/jobs.py */}
 
-## Solução
+## O que eu fiz
 
-O Job Hunter reúne o perfil profissional, a busca de vagas e a configuração de pesquisas automáticas. A interface oferece telas separadas para explorar oportunidades e ajustar a automação.
+Eu juntei meu perfil profissional, vagas e buscas automáticas em um app desktop. Eu vejo as vagas em uma tela e configuro a automação em outra.
 
-## Decisão técnica
+## Decisão
 
-O Tauri inicia o serviço Python localmente. Depois de carregar o perfil, o serviço verifica se já há resultados para a consulta, o local e o limite de vagas. Se houver, a busca termina sem consultar as fontes externas de novo.
+O Tauri inicia um serviço Python local. O serviço carrega meu perfil primeiro. Depois ele olha o cache com a mesma busca, local e limite de resultados.
+
+Se eu já tenho esse resultado, a busca termina ali. Eu não chamo as fontes externas de novo.
