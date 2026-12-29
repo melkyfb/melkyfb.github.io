@@ -1,0 +1,57 @@
+---
+name: LendLoop
+slug: lendloop
+repo: LendLoop
+tech: Next.js · Clerk · Convex · n8n · TypeScript
+summary: Como vizinhos podem emprestar ferramentas sem expor dados do dono ou perder o controle de atrasos?
+description: LendLoop é um estudo de caso de empréstimo de ferramentas com Next.js, Clerk, Convex e n8n, RBAC, webhooks assinados e lembretes idempotentes.
+order: 3
+flowTitle: Ciclo do empréstimo
+flow: [Catálogo público, Clerk, Convex, n8n]
+---
+
+[Testar a demo pública](https://melky.tech/LendLoop/) · [Assistir ao walkthrough](https://github.com/melkyfb/LendLoop/blob/main/demo/lendloop.mp4) · [Ler a arquitetura](https://github.com/melkyfb/LendLoop/blob/main/docs/architecture.md)
+
+## Problema
+
+Uma biblioteca comunitária de ferramentas parece simples até identidade, solicitações concorrentes e lembretes entrarem no fluxo. Visitantes precisam descobrir o que existe, mas não devem ver dados do dono. Membros precisam solicitar, aprovar, recusar e devolver sem que outra pessoa assuma seus anúncios. A automação precisa avisar sem duplicar mensagens quando um webhook ou job agendado tenta de novo.
+
+## Fluxo do produto
+
+O catálogo público expõe apenas nome, categoria e disponibilidade necessários para descoberta. Membros autenticados podem anunciar ferramentas, solicitar um período, revisar pedidos recebidos e confirmar devoluções. O dono decide quem pega cada ferramenta. Administradores podem moderar anúncios, inspecionar empréstimos e marcar emprestadores confiáveis, sem ganhar o direito de aprovar empréstimos em nome de outra pessoa.
+
+A demo pública não pede credenciais e usa registros sintéticos no armazenamento do navegador. O modo live usa a mesma interface com autenticação Clerk, estado no Convex e automação no n8n.
+
+## Arquitetura
+
+O Next.js App Router renderiza catálogo, páginas de ferramentas e painéis. O Clerk cuida da identidade. O Convex guarda usuários, anúncios, empréstimos, eventos, claims de entrega e resultados da automação, com consultas reativas mantendo as visões de quem pede e de quem empresta atualizadas.
+
+As transições do empréstimo gravam histórico e enfileiram entregas dentro da transação do Convex. As chamadas de rede acontecem depois do commit, então uma falha de e-mail não desfaz nem corrompe o empréstimo. A aprovação reserva a ferramenta e recusa solicitações concorrentes de forma atômica.
+
+Três workflows do n8n cuidam de notificações, lembretes diários de atraso e relatório normalizado de erros. O Mailpit captura mensagens no ambiente de desenvolvimento, permitindo testar o fluxo sem enviar e-mail para pessoas reais.
+
+## Segurança e privacidade
+
+A autorização é aplicada nas funções do Convex, não apenas na interface. Visitantes recebem uma projeção reduzida do catálogo. Membros editam apenas os próprios anúncios e decidem apenas pedidos das próprias ferramentas. A moderação administrativa é separada da propriedade do empréstimo.
+
+No modo live, emprestar e solicitar exigem e-mail principal verificado. O Convex resolve a identidade pelo subject do Clerk, sem confiar em IDs de membro enviados pelo navegador. Os anúncios públicos evitam contato do dono, e a validação de texto livre bloqueia padrões óbvios de contato.
+
+Os callbacks de automação usam HMAC-SHA256 sobre timestamp e corpo exato da requisição, com janela limitada contra replay. Claims atômicos ligam cada notificação ou lembrete diário a um empréstimo, tornando retries idempotentes. Segredos ficam em configuração de ambiente, fora do código e dos JSONs exportados dos workflows.
+
+## Decisões de confiabilidade
+
+A entrega é tratada como efeito colateral não confiável, não como parte da transação do empréstimo. Claims têm lease, falhas transitórias tentam de novo, jobs parados voltam para a fila e aceite ambíguo de e-mail fica para revisão em vez de ser marcado como enviado sem evidência.
+
+O fluxo de lembrete reserva um lembrete por empréstimo por data UTC antes de enviar. Rodar duas vezes produz um lembrete e um incremento no contador. Workflows de erro gravam resultados sanitizados no Convex, mantendo falhas visíveis no Admin.
+
+## Verificação
+
+O repositório inclui 29 testes automatizados de comportamento e sete testes Playwright cobrindo aprovações concorrentes, restrições por papel, devoluções, sobreposição de lembretes, layouts responsivos, navegação por teclado e movimento reduzido. O walkthrough mostra a jornada completa de quem pede, empresta e administra com identidades sintéticas.
+
+## Estado atual e trade-offs
+
+O LendLoop é uma aplicação completa para uma comunidade e um estudo de caso de engenharia, não um serviço público em produção. A demo pública evita credenciais e dados pessoais de propósito. Um deploy de produção ainda precisaria de provedor real de e-mail, rate limiting na borda, regras de retenção, tratamento de revogação de conta e monitoramento operacional.
+
+## Stack
+
+Next.js, React, TypeScript, Clerk, Convex, n8n, Docker Compose, Mailpit, Vitest e Playwright.

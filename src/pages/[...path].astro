@@ -403,7 +403,7 @@ const certs = [
                 .join(" · ")}
             </p>
           )}
-          <a class="cta" href={github + "/" + data.slug}>
+          <a class="cta" href={github + "/" + (data.repo || data.slug)}>
             GitHub
           </a>
           <div class="case-contact">
@@ -469,7 +469,14 @@ const certs = [
                 <a class="project" href={base + path + "/" + f.slug + "/"}>
                   {i < 3 && (
                     <div class={"art a" + i} aria-hidden="true">
-                      {i === 0 ? (
+                      {f.slug === "lendloop" ? (
+                        <div class="panel">
+                          <b>LendLoop / Loan flow</b>
+                          <small>
+                            Catalog　 ›　 Request　 ›　 Approve　 ›　 Return
+                          </small>
+                        </div>
+                      ) : f.slug === "robot-fleet-telemetry" ? (
                         <div class="panel">
                           <b>Fleet / MQTT</b>
                           <svg viewBox="0 0 700 150">
@@ -496,7 +503,7 @@ const certs = [
                             AWS IoT Core　 ›　 SQS　 ›　 Lambda　 ›　 DynamoDB
                           </small>
                         </div>
-                      ) : i === 1 ? (
+                      ) : f.slug === "colabora" ? (
                         <svg viewBox="0 0 400 230">
                           <rect x="49" y="23" width="302" height="184" rx="10" fill="#f5fffe"/>
                           <text x="76" y="65" fill="#063839" font-size="21" font-weight="700">Colabora</text>

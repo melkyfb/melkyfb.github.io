@@ -20,6 +20,8 @@
 
 ## Projetos
 
+- [LendLoop (EN)](https://melky.tech/en/projects/lendloop/): secure community tool lending with Next.js, Clerk, Convex, n8n, RBAC, signed webhooks and idempotent reminders.
+- [LendLoop (PT)](https://melky.tech/pt/projetos/lendloop/): empréstimo comunitário de ferramentas com Next.js, Clerk, Convex, n8n, RBAC, webhooks assinados e lembretes idempotentes.
 - [Colabora / Nyx Platform](https://melky.tech/pt/projetos/colabora/): documentação colaborativa e gestão em tempo real.
 - [Hermes Cloud Infra](https://melky.tech/pt/projetos/hermes-cloud-infra/): infraestrutura em nuvem para agentes, com Zero Trust.
 - [Robot Fleet Telemetry](https://melky.tech/pt/projetos/robot-fleet-telemetry/): telemetria de frota de robôs.
