@@ -1,39 +1,49 @@
 ---
-title: "Quando o cliente é um robô: auditoria de segurança e SEO em um e-commerce WooCommerce"
+title: "99% dos visitantes eram robôs"
 slug: case-auditoria-ecommerce-woocommerce
-description: Como uma loja WooCommerce descobriu que 99% dos visitantes eram bots, bloqueou 34 crawlers de IA na borda e recuperou o controle de medição, checkout e DNS.
+description: Eu auditei uma loja WooCommerce e achei o problema. Quase todo o tráfego era robô. Eu bloqueei crawler de IA na borda e organizei medição, checkout e DNS.
 date: 2026-12-21
 ---
 
-## O sintoma
+Eu peguei uma loja de autopeças de Goiânia. Ela está no mercado desde 2003. O site é WordPress com WooCommerce.
 
-Uma distribuidora de autopeças de Goiânia, no mercado desde 2003, tinha um e-commerce WordPress com WooCommerce que parecia receber centenas de visitantes por dia. O Google Analytics recém-instalado contou outra história: cerca de 877 usuários em um dia, 99% estrangeiros, 100% vindos de link direto, 100% em Chrome desktop, engajamento de 1,71% e duração média de zero segundo.
+No papel, a loja recebia centenas de visitantes por dia. Eu instalei o Google Analytics e vi outra coisa.
 
-Não eram clientes. Eram crawlers executando JavaScript e emulando tela de celular.
+Em um dia, foram cerca de 877 usuários. 99% eram de fora do Brasil. 100% vieram de link direto. 100% estavam em Chrome desktop. O engajamento foi 1,71%. A duração média foi zero segundo.
 
-## O diagnóstico
+Não era cliente. Era crawler executando JavaScript e fingindo tela de celular.
 
-A análise da Cloudflare confirmou a escala: 284,6 mil requisições em 24 horas, com crawlers de IA respondendo por 62,7% do tráfego da semana. Um único agente, o ClaudeBot, fez 135,5 mil requisições em um dia, quase metade de tudo. A taxa de erro 5xx estava em 7,62% e o cache acertava só 8,58% das requisições.
+## O que eu achei
 
-Cada uma dessas requisições virava PHP e MySQL numa hospedagem compartilhada, competindo com cliente de verdade tentando fechar pedido. O Search Console mostrava o público real: 81 cliques em 28 dias, 97,5% do Brasil.
+Eu olhei a Cloudflare. Foram 284,6 mil requisições em 24 horas. Crawler de IA respondeu por 62,7% do tráfego da semana.
 
-## O que foi feito
+Um agente só, o ClaudeBot, fez 135,5 mil requisições em um dia. Quase metade de tudo. A taxa de erro 5xx estava em 7,62%. O cache acertava só 8,58%.
 
-O trabalho foi conduzido item a item, com aprovação do cliente a cada mudança em produção:
+Cada requisição virava PHP e MySQL em hospedagem compartilhada. Isso competia com cliente de verdade tentando fechar pedido.
 
-- **Auditoria de segurança:** remoção de plugins nulled, 1.341 usuários bot deletados, avaliações spam removidas, Turnstile e honeypot no cadastro, arquivos expostos retirados do ar, headers de segurança, HSTS, DMARC e security.txt.
-- **Auditoria de SEO:** robots.txt, sitemap, títulos, textos alternativos, conteúdo misto e cache corrigidos; sitemap aceito no Google e no Bing.
-- **Checkout:** o plugin de checkout brasileiro antigo foi substituído com paridade de campos para pessoa física e jurídica, backup congelado antes do corte e plano de rollback.
-- **DNS e TLS:** migração para a Cloudflare, com um incidente de certificado no caminho: a renovação automática derrubou o domínio principal com erro 526, o site foi restaurado em minutos rebaixando o modo SSL e a causa foi documentada até a correção definitiva.
-- **Medição:** GA4 novo sob controle do cliente, consentimento LGPD com padrão negado, eventos de busca sem resultado e atribuição de origem com consentimento.
-- **Bots:** bloqueio de 34 crawlers de IA na borda, preservando Googlebot e Bingbot; limite de taxa na paginação do catálogo; Bot Fight Mode; bloqueio de scrapers conhecidos; login e admin bloqueados fora do Brasil e desafiados dentro dele.
+O Search Console mostrava o público real. Foram 81 cliques em 28 dias. 97,5% vieram do Brasil.
 
-## O resultado
+## O que eu fiz
 
-Nas primeiras horas, só o bloqueio de IA acumulou mais de 16 mil eventos. Requisições que antes geravam página dinâmica passaram a morrer na borda da Cloudflare, sem tocar a hospedagem. Home, catálogo, produto e checkout foram verificados após cada etapa, sem criar pedido de teste.
+Eu trabalhei item a item. O cliente aprovava cada mudança em produção antes de eu aplicar.
 
-## A lição
+- **Segurança:** eu tirei plugin nulled, apaguei 1.341 usuários robôs, removi avaliação spam, coloquei Turnstile e honeypot no cadastro, tirei arquivo exposto do ar e ajustei headers, HSTS, DMARC e security.txt.
+- **SEO:** eu corrigi robots.txt, sitemap, título, texto alternativo, conteúdo misto e cache. Google e Bing aceitaram o sitemap.
+- **Checkout:** eu troquei o plugin brasileiro antigo mantendo os campos de pessoa física e jurídica. Fiz backup congelado antes do corte e deixei rollback pronto.
+- **DNS e TLS:** eu migrei para a Cloudflare. No caminho, a renovação automática derrubou o domínio principal com erro 526. Eu restaurei o site em minutos baixando o modo SSL e documentei a causa até a correção final.
+- **Medição:** eu criei um GA4 novo sob controle do cliente. Consentimento LGPD começou negado. Eu medi busca sem resultado e origem com consentimento.
+- **Bots:** eu bloqueei 34 crawlers de IA na borda. Mantive Googlebot e Bingbot. Coloquei limite de taxa na paginação, Bot Fight Mode e bloqueio de scraper conhecido. Login e admin ficaram bloqueados fora do Brasil e com desafio dentro dele.
 
-Tráfego alto não é audiência. Em e-commerce pequeno, o custo de crawler agressivo é externalizado para quem publica: lentidão, erro 5xx e hospedagem maior. A defesa não é bloquear tudo, é separar quem traz cliente, como Google e Bing, de quem só extrai dado, e barrar o segundo na borda, antes de virar custo de origem.
+## Resultado
 
-Se a sua loja WordPress ou WooCommerce está lenta sem explicação, a primeira pergunta não é qual plugin de cache instalar. É quem está fazendo as requisições.
+Nas primeiras horas, só o bloqueio de IA passou de 16 mil eventos. Requisição que antes gerava página dinâmica passou a morrer na borda da Cloudflare. Nem tocava a hospedagem.
+
+Eu conferi home, catálogo, produto e checkout depois de cada etapa. Não criei pedido de teste.
+
+## O que eu aprendi
+
+Tráfego alto não é audiência. Em loja pequena, crawler agressivo vira custo para quem publica. Lentidão, erro 5xx e hospedagem maior.
+
+Eu não bloqueio tudo. Eu separo quem traz cliente, como Google e Bing, de quem só extrai dado. O segundo eu barro na borda, antes de virar custo de origem.
+
+Se sua loja WooCommerce está lenta sem explicação, não comece pelo plugin de cache. Comece perguntando quem está fazendo as requisições.

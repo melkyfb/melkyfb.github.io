@@ -1,0 +1,59 @@
+---
+title: QoS 1 with an idempotent consumer
+slug: qos1-idempotent-consumer
+description: I accept at-least-once delivery in robot telemetry and make the consumer idempotent. I do not chase exactly-once on a network that drops.
+date: 2026-12-18
+---
+
+Hello friends. Duplicate messages are not rare. They are normal when you have timeout, retry and lost confirmation.
+
+The producer sends a message. It does not get confirmation in time. It tries again. The first message may have arrived. The second one arrives too.
+
+In robot telemetry, I see this fast. The robot loses connection, saves readings and reconnects in a burst. If each resend replaces state without a rule, I cannot trust the history.
+
+In [Robot Fleet Telemetry](/en/projects/robot-fleet-telemetry/), I accepted **at-least-once** delivery. I put the protection in the consumer.
+
+## QoS 1 is honest
+
+In MQTT, QoS 1 means at least once. It can duplicate.
+
+This guarantee is smaller than exactly-once. But it is honest. A network with drops, retries and lost confirmations cannot keep a bigger promise without high coordination cost.
+
+I receive telemetry in AWS IoT Core, over MQTT with mutual TLS and one certificate per device. A rule sends messages to SQS. The queue absorbs reconnect bursts and separates arrival from processing. Then a TypeScript Lambda checks the contract with Zod and writes to DynamoDB.
+
+Duplicates can start in more than one place. Robot resend. Queue redelivery. Consumer retry. Fixing only one place does not solve it.
+
+## Idempotency is the right place
+
+An idempotent consumer means this: processing the same message twice gives the same final effect as processing it once.
+
+In my project, the DynamoDB write is conditional for the same reading, from the same robot, at the same time. The second delivery does not replace saved data.
+
+The question changes. I stop asking, “How do I make sure it never duplicates?” I ask, “What is the natural key of this reading, and which write should win?”
+
+For telemetry, robot and timestamp work. For another domain, it can be order and event, payment and provider, or document and version.
+
+The key must come from the domain. If each retry creates a new ID, the consumer sees a different event. Idempotency is gone.
+
+## What this does not fix
+
+Idempotency does not fix a wrong clock on the device. It does not fix out-of-order readings with different timestamps. It does not fix a bad contract.
+
+That is why I also validate the schema at the edge, use a dead-letter queue for repeated failures and keep Device Shadow to reconcile state when the robot comes back.
+
+The repo documents a limit. The simulator sequence restarts with the process. The main condition uses robot and timestamp. I keep that explicit. Badly scoped idempotency gives a false sense of security.
+
+## My practical rule
+
+If the network can drop and the producer can try again, I design for duplicates from the start:
+
+- I accept at-least-once delivery when exactly-once costs too much coordination;
+- I define the natural key of the event;
+- I make the write conditional or deduplicable;
+- I validate the contract before I save;
+- I send repeated failures to a dead-letter queue I can inspect;
+- I document where the guarantee ends.
+
+Exactly-once is a strong promise. In edge telemetry, I prefer a smaller promise that I can verify, with an idempotent consumer.
+
+Code and decisions: [github.com/melkyfb/robot-fleet-telemetry](https://github.com/melkyfb/robot-fleet-telemetry).

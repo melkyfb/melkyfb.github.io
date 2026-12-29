@@ -1,0 +1,49 @@
+---
+title: "99% of the visitors were robots"
+slug: woocommerce-bot-audit-case
+description: I audited a WooCommerce store and found the problem. Almost all traffic was bots. I blocked AI crawlers at the edge and fixed tracking, checkout and DNS.
+date: 2026-12-21
+---
+
+Hello friends. I worked on an auto parts store from Goiânia, Brazil. The store has been in business since 2003. The site runs WordPress and WooCommerce.
+
+On paper, the store had hundreds of visitors every day. I installed Google Analytics and saw a different story.
+
+In one day, it counted about 877 users. 99% were outside Brazil. 100% came from direct links. 100% used desktop Chrome. Engagement was 1.71%. Average time was zero seconds.
+
+They were not customers. They were crawlers running JavaScript and faking a phone screen.
+
+## What I found
+
+I checked Cloudflare. The site had 284.6 thousand requests in 24 hours. AI crawlers made 62.7% of the traffic that week.
+
+One agent, ClaudeBot, made 135.5 thousand requests in one day. Almost half of everything. The 5xx error rate was 7.62%. Cache hit only 8.58%.
+
+Each request became PHP and MySQL on shared hosting. That competed with real customers trying to buy.
+
+Search Console showed the real audience. It had 81 clicks in 28 days. 97.5% came from Brazil.
+
+## What I did
+
+I worked item by item. The client approved each production change before I applied it.
+
+- **Security:** I removed nulled plugins, deleted 1,341 bot users, removed spam reviews, added Turnstile and a honeypot to signup, took exposed files offline and fixed headers, HSTS, DMARC and security.txt.
+- **SEO:** I fixed robots.txt, sitemap, titles, alt text, mixed content and cache. Google and Bing accepted the sitemap.
+- **Checkout:** I replaced the old Brazilian checkout plugin and kept the fields for individuals and companies. I made a frozen backup before the cut and kept rollback ready.
+- **DNS and TLS:** I moved DNS to Cloudflare. On the way, automatic renewal took the main domain down with error 526. I restored the site in minutes by lowering the SSL mode and documented the cause until the final fix.
+- **Tracking:** I created a new GA4 account under the client. LGPD consent started as denied. I tracked zero-result searches and source attribution with consent.
+- **Bots:** I blocked 34 AI crawlers at the edge. I kept Googlebot and Bingbot. I added rate limits on catalog pagination, Bot Fight Mode and known scraper blocks. Login and admin were blocked outside Brazil and challenged inside Brazil.
+
+## Result
+
+In the first hours, the AI block alone passed 16 thousand events. Requests that used to build dynamic pages started dying at the Cloudflare edge. They did not touch the hosting.
+
+I checked home, catalog, product and checkout after each step. I did not create a test order.
+
+## What I learned
+
+High traffic is not an audience. In a small store, aggressive crawlers become a cost for the owner. Slow pages, 5xx errors and bigger hosting.
+
+I do not block everything. I separate who brings customers, like Google and Bing, from who only takes data. I block the second group at the edge, before it becomes origin cost.
+
+If your WooCommerce store is slow and you do not know why, do not start with a cache plugin. Start by asking who is making the requests.

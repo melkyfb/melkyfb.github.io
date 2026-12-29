@@ -13,7 +13,7 @@ import Consulting from "../components/Consulting.astro";
 import ContactDock from "../components/ContactDock.astro";
 import Stack from "../Stack";
 const isoDate = (d) => d instanceof Date ? d.toISOString().slice(0, 10) : String(d).slice(0, 10);
-const fmtDate = (d) => new Date(isoDate(d) + "T12:00:00").toLocaleDateString("pt-BR");
+const fmtDate = (d, lang = "pt") => new Date(isoDate(d) + "T12:00:00").toLocaleDateString(lang === "pt" ? "pt-BR" : "en-US");
 export function getStaticPaths() {
   const all = import.meta.glob("../projects/*/*.mdx", { eager: true });
   return ["pt", "en"].flatMap((lang) => {
@@ -39,20 +39,22 @@ export function getStaticPaths() {
       params: { path: lang + (lang === "pt" ? "/consultoria" : "/consulting") },
       props: { lang, catalog, list: featured, item: null, consulting: true },
     });
-    if (lang === "pt") {
-      const articles = Object.values(
-        import.meta.glob("../articles/pt/*.mdx", { eager: true }),
-      ).sort((a, b) => String(b.frontmatter.date).localeCompare(String(a.frontmatter.date)));
+    const articlePath = lang === "pt" ? "artigos" : "articles";
+    const articles = Object.entries(
+      import.meta.glob("../articles/*/*.mdx", { eager: true }),
+    )
+      .filter(([k]) => k.includes("/" + lang + "/"))
+      .map(([, v]) => v)
+      .sort((a, b) => String(b.frontmatter.date).localeCompare(String(a.frontmatter.date)));
+    routes.push({
+      params: { path: lang + "/" + articlePath },
+      props: { lang, catalog, list: featured, item: null, consulting: false, articles, article: null },
+    });
+    for (const article of articles) {
       routes.push({
-        params: { path: "pt/artigos" },
-        props: { lang, catalog, list: featured, item: null, consulting: false, articles, article: null },
+        params: { path: lang + "/" + articlePath + "/" + article.frontmatter.slug },
+        props: { lang, catalog, list: featured, item: null, consulting: false, articles, article },
       });
-      for (const article of articles) {
-        routes.push({
-          params: { path: "pt/artigos/" + article.frontmatter.slug },
-          props: { lang, catalog, list: featured, item: null, consulting: false, articles, article },
-        });
-      }
     }
     return routes;
   });
@@ -69,8 +71,18 @@ const consultingUrl = (l: string) => l === "pt" ? "/pt/consultoria/" : "/en/cons
 const consultingTitle = t("Consultoria", "Consulting");
 const articleData = article?.frontmatter;
 const ArticleContent = article?.Content;
-const url = (l: string) => articleData ? "/pt/artigos/" + articleData.slug + "/" :
-  articles.length && Astro.url.pathname.startsWith("/pt/artigos") ? "/pt/artigos/" :
+const articleSlugs = {
+  "case-auditoria-ecommerce-woocommerce": "woocommerce-bot-audit-case",
+  "woocommerce-bot-audit-case": "case-auditoria-ecommerce-woocommerce",
+  "qos1-consumidor-idempotente": "qos1-idempotent-consumer",
+  "qos1-idempotent-consumer": "qos1-consumidor-idempotente",
+};
+const articleUrl = (l: string) => {
+  const slug = l === lang ? articleData.slug : articleSlugs[articleData.slug] || articleData.slug;
+  return "/" + l + "/" + (l === "pt" ? "artigos" : "articles") + "/" + slug + "/";
+};
+const url = (l: string) => articleData ? articleUrl(l) :
+  articles.length && ((Astro.url.pathname.startsWith("/pt/artigos") || Astro.url.pathname.startsWith("/en/articles")) || Astro.url.pathname.startsWith("/en/articles")) ? "/" + l + "/" + (l === "pt" ? "artigos" : "articles") + "/" :
   consulting ? consultingUrl(l) :
   "/" +
   l +
@@ -85,7 +97,7 @@ const pitch = t(
   "Eu sou Melky Fernandes. Trabalho com software há mais de 11 anos. Eu faço sistemas sob medida, automatizo tarefas e conecto ferramentas que hoje não conversam.",
   "I am Melky Fernandes. I have worked with software for over 11 years. I build custom systems, automate manual work and connect tools that do not talk to each other.",
 );
-const pageTitle = articleData ? `${articleData.title} | Melky Fernandes | Melky.tech` : Astro.url.pathname === "/pt/artigos/" ? "Artigos técnicos | Melky Fernandes | Melky.tech" : `${consulting ? consultingTitle : data?.name || "Melky Fernandes"} | ${role} | Melky.tech`;
+const pageTitle = articleData ? `${articleData.title} | Melky Fernandes | Melky.tech` : Astro.url.pathname === "/pt/artigos/" ? "Artigos técnicos | Melky Fernandes | Melky.tech" : Astro.url.pathname === "/en/articles/" ? "Technical articles | Melky Fernandes | Melky.tech" : `${consulting ? consultingTitle : data?.name || "Melky Fernandes"} | ${role} | Melky.tech`;
 const homeDescription = t(
   "Eu sou Melky Fernandes, engenheiro full stack sênior. Trabalho com AWS, DevSecOps, automação e sistemas distribuídos há mais de 11 anos.",
   "I am Melky Fernandes, a senior full stack engineer. I work with AWS, DevSecOps, automation and distributed systems.",
@@ -96,7 +108,7 @@ const consultingDescription = t(
 );
 const pageDescription =
   articleData?.description ||
-  (Astro.url.pathname === "/pt/artigos/" ? "Eu escrevo sobre arquitetura, AWS, sistemas distribuídos e segurança a partir de projetos que eu fiz." : "") ||
+  (Astro.url.pathname === "/pt/artigos/" ? "Eu escrevo sobre arquitetura, AWS, sistemas distribuídos e segurança a partir de projetos que eu fiz." : Astro.url.pathname === "/en/articles/" ? "I write about architecture, AWS, distributed systems and security from projects I built." : "") ||
   data?.description ||
   data?.summary ||
   (consulting ? consultingDescription : homeDescription);
@@ -314,7 +326,7 @@ const certs = [
     <meta name="twitter:image:alt" content={socialImageAlt} />
     <script type="application/ld+json" set:html={structuredDataJson} />
     <link rel="alternate" hreflang="pt-BR" href={new URL(url("pt"), Astro.site)} />
-    {!Astro.url.pathname.startsWith("/pt/artigos") && (
+    {(
       <link rel="alternate" hreflang="en" href={new URL(url("en"), Astro.site)} />
     )}
     <link rel="alternate" hreflang="x-default" href={new URL(url("pt"), Astro.site)} />
@@ -328,15 +340,15 @@ const certs = [
         </a>
         <div class="links">
           <a href={consultingUrl(lang)} aria-current={consulting ? "page" : undefined}>{consultingTitle}</a>
-          {pt && <a href="/pt/artigos/" aria-current={Astro.url.pathname.startsWith("/pt/artigos") ? "page" : undefined}>Artigos</a>}
+          <a href={pt ? "/pt/artigos/" : "/en/articles/"} aria-current={(Astro.url.pathname.startsWith("/pt/artigos") || Astro.url.pathname.startsWith("/en/articles")) || Astro.url.pathname.startsWith("/en/articles") ? "page" : undefined}>{pt ? "Artigos" : "Articles"}</a>
           {[
             [path, t("Projetos", "Projects")],
             [t("experiencia", "experience"), t("Experiência", "Experience")],
             [t("sobre", "about"), t("Sobre", "About")],
           ].map(([id, title]) => (
-            <a href={(data || consulting || Astro.url.pathname.startsWith("/pt/artigos") ? base : "") + "#" + id}>{title}</a>
+            <a href={(data || consulting || (Astro.url.pathname.startsWith("/pt/artigos") || Astro.url.pathname.startsWith("/en/articles")) ? base : "") + "#" + id}>{title}</a>
           ))}
-          <a href={(data || Astro.url.pathname.startsWith("/pt/artigos") ? base : "") + t("#contato", "#contact")}>{t("Contato", "Contact")}</a>
+          <a href={(data || (Astro.url.pathname.startsWith("/pt/artigos") || Astro.url.pathname.startsWith("/en/articles")) ? base : "") + t("#contato", "#contact")}>{t("Contato", "Contact")}</a>
           <a href="https://ai.melky.tech/">IA Tools</a>
         </div>
         <div class="languages">
@@ -358,23 +370,23 @@ const certs = [
     <main id="main" tabindex="-1">
       {articleData ? (
         <article>
-          <a href="/pt/artigos/">‹ Artigos</a>
+          <a href={pt ? "/pt/artigos/" : "/en/articles/"}>‹ {pt ? "Artigos" : "Articles"}</a>
           <h1>{articleData.title}</h1>
-          <p><time datetime={isoDate(articleData.date)}>{fmtDate(articleData.date)}</time> · Melky Fernandes</p>
+          <p><time datetime={isoDate(articleData.date)}>{fmtDate(articleData.date, lang)}</time> · Melky Fernandes</p>
           <ArticleContent />
         </article>
-      ) : Astro.url.pathname === "/pt/artigos/" ? (
+      ) : Astro.url.pathname === "/pt/artigos/" || Astro.url.pathname === "/en/articles/" ? (
         <section>
-          <h1>Artigos técnicos</h1>
-          <p>Eu escrevo a partir de projetos que eu fiz. Sem teoria solta.</p>
+          <h1>{pt ? "Artigos técnicos" : "Technical articles"}</h1>
+          <p>{pt ? "Eu escrevo a partir de projetos que eu fiz. Sem teoria solta." : "I write from projects I built. No loose theory."}</p>
           <div class="projects">
             {articles.map(({ frontmatter: a }) => (
-              <a class="project" href={"/pt/artigos/" + a.slug + "/"}>
+              <a class="project" href={(pt ? "/pt/artigos/" : "/en/articles/") + a.slug + "/"}>
                 <div>
                   <h2>{a.title}</h2>
                   <p>{a.description}</p>
-                  <small>{fmtDate(a.date)}</small>
-                  <strong>Ler artigo</strong>
+                  <small>{fmtDate(a.date, lang)}</small>
+                  <strong>{pt ? "Ler artigo" : "Read article"}</strong>
                 </div>
               </a>
             ))}
