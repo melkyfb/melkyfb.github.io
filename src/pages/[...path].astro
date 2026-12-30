@@ -666,7 +666,7 @@ const certs = [
                 </p>
                 <ContactDock pt={pt} inline />
                 <div class="email-actions">
-                  <a id="email" href={"mailto:" + email}>
+                  <a id="email" data-track="contact-email" href={"mailto:" + email + t("?subject=Projeto%20via%20melky.tech", "?subject=Project%20via%20melky.tech")}>
                     {email}
                   </a>
                   <button hidden id="copy">{t("Copiar", "Copy")}</button>

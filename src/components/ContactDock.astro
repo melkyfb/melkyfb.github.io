@@ -16,6 +16,6 @@ const label = pt ? "Contato rápido" : "Quick contact";
   <div class="channels" id={inline ? undefined : "channels"}>
     <a data-whatsapp href="https://wa.me/5564992295863" target="_blank" rel="noopener noreferrer">WhatsApp</a>
     <a href="tel:+5564992295863">{pt ? "Ligar" : "Call"}</a>
-    {!inline && <a href={pt ? "mailto:contato@melky.tech" : "mailto:contact@melky.tech"}>E-mail</a>}
+    {!inline && <a href={pt ? "mailto:contato@melky.tech?subject=Projeto%20via%20melky.tech" : "mailto:contact@melky.tech?subject=Project%20via%20melky.tech"} data-track="contact-email">E-mail</a>}
   </div>
 </div>

@@ -14,7 +14,7 @@
 
 ## Artigos
 
-- [Quando o cliente é um robô: auditoria de segurança e SEO em um e-commerce WooCommerce](https://melky.tech/pt/artigos/case-auditoria-ecommerce-woocommerce/): case anonimizado sobre crawlers de IA, bloqueio na borda com Cloudflare, auditorias de segurança e SEO, checkout e medição com consentimento.
+- [99% dos visitantes eram robôs](https://melky.tech/pt/artigos/case-auditoria-ecommerce-woocommerce/): case anonimizado sobre crawlers de IA, bloqueio na borda com Cloudflare, auditorias de segurança e SEO, checkout e medição com consentimento.
 - [QoS 1 com consumidor idempotente](https://melky.tech/pt/artigos/qos1-consumidor-idempotente/): artigo técnico sobre entrega de mensagens e idempotência.
 - [Todos os artigos](https://melky.tech/pt/artigos/): índice de artigos técnicos.
 - [99% of the visitors were robots](https://melky.tech/en/articles/woocommerce-bot-audit-case/): WooCommerce audit case about AI crawlers, edge blocking, tracking, checkout and DNS.
