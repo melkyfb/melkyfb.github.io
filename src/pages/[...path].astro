@@ -381,7 +381,7 @@ const certs = [
           <p>{pt ? "Eu escrevo a partir de projetos que eu fiz. Sem teoria solta." : "I write from projects I built. No loose theory."}</p>
           <div class="projects">
             {articles.map(({ frontmatter: a }) => (
-              <a class="project" href={(pt ? "/pt/artigos/" : "/en/articles/") + a.slug + "/"}>
+              <a class="project" data-track="article-click" href={(pt ? "/pt/artigos/" : "/en/articles/") + a.slug + "/"}>
                 <div>
                   <h2>{a.title}</h2>
                   <p>{a.description}</p>
@@ -478,7 +478,7 @@ const certs = [
             <h2>{t("Projetos que eu fiz", "Projects I built")}</h2>
             <div class="projects">
               {list.map(({ frontmatter: f }, i) => (
-                <a class="project" href={base + path + "/" + f.slug + "/"}>
+                <a class="project" data-track="project-click" href={base + path + "/" + f.slug + "/"}>
                   {i < 3 && (
                     <div class={"art a" + i} aria-hidden="true">
                       {f.slug === "lendloop" ? (
@@ -725,6 +725,20 @@ const certs = [
       <b>Melky.tech</b> © {new Date().getFullYear()}{" "}
       <a href="#top">{t("Voltar ao topo", "Back to top")} ↑</a>
     </footer>
+    <script is:inline>
+      document.addEventListener("click", function (e) {
+        var el = e.target.closest("[data-track]");
+        if (!el) return;
+        try {
+          var payload = JSON.stringify({ event: el.dataset.track, page: location.pathname });
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon("/api/track", new Blob([payload], { type: "application/json" }));
+          } else {
+            fetch("/api/track", { method: "POST", body: payload, keepalive: true });
+          }
+        } catch (_) {}
+      });
+    </script>
     <script>
       import "../ui";
     </script>

@@ -132,5 +132,19 @@ const structuredData = {
       </section>
     </main>
     <footer><b>Melky.tech</b> © {new Date().getFullYear()} <a href="#top">Voltar ao topo ↑</a></footer>
+    <script is:inline>
+      document.addEventListener("click", function (e) {
+        var el = e.target.closest("[data-track]");
+        if (!el) return;
+        try {
+          var payload = JSON.stringify({ event: el.dataset.track, page: location.pathname });
+          if (navigator.sendBeacon) {
+            navigator.sendBeacon("/api/track", new Blob([payload], { type: "application/json" }));
+          } else {
+            fetch("/api/track", { method: "POST", body: payload, keepalive: true });
+          }
+        } catch (_) {}
+      });
+    </script>
   </body>
 </html>
