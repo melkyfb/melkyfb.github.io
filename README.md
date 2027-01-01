@@ -1,5 +1,7 @@
 # Melky.tech
 
+Site no ar: [melky.tech/pt](https://melky.tech/pt/) · [melky.tech/en](https://melky.tech/en/)
+
 Portfólio estático em Astro, MDX e React. Requer Node 24 e npm.
 
 - Instale com `npm ci` e execute `npm run dev`.
